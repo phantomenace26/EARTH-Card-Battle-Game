@@ -365,7 +365,7 @@ function flipSummon(){
  let m=duel.pMon.find(x=>x.selected);if(!m)return alert('Select a face-down monster on your field.');
  if(!m.set||m.pos!=='DEF')return alert('Only a face-down Defense Position monster can be Flip Summoned.');
  if(m.setTurn===duel.turn)return alert('A monster cannot be Flip Summoned on the same turn it was Set.');
- m.set=false;m.pos='ATK';m.flippedTurn=duel.turn;sfx('flip');log('You Flip Summon '+m.name+'.');resolveEffect(m,'player');renderDuel();
+ m.set=false;m.pos='ATK';m.flippedTurn=duel.turn;sfx('flip');log('You Flip Summon '+m.name+'.');if((m.activation||'auto')==='auto')resolveEffect(m,'player');else log(m.name+' is ready. Activate its effect when you choose.');renderDuel();
 }
 function changePosition(){if(!duel||duel.side!=='player'||duel.over)return;let m=duel.pMon.find(x=>x.selected);if(!m)return alert('Select a monster on your field by tapping its zone.');if(m.summonedTurn===duel.turn||m.setTurn===duel.turn)return alert('A monster cannot manually change its battle position the turn it was Summoned or Set.');if(m.attacked)return alert('A monster that attacked this turn cannot change position.');if(m.flippedTurn===duel.turn)return alert('A monster that was Flip Summoned this turn cannot change position.');if(m.changedPositionTurn===duel.turn)return alert('A monster can manually change its battle position only once per turn.');m.pos=m.pos==='ATK'?'DEF':'ATK';m.changedPositionTurn=duel.turn;log(m.name+' changes to '+m.pos+' position.');renderDuel()}
 function resolveEffect(c,side){
@@ -446,7 +446,7 @@ function aiTurn(){
  if(duel.aHand.length<5)duel.aHand.push(duel.aDeck.pop());else log('AI skips its draw because its hand is full.');if(checkEnd())return;
  let monsters=duel.aHand.filter(c=>c.type==='Monster'&&(c.level<5||(c.level<7&&duel.aMon.length>=1)||(c.level>=7&&duel.aMon.length>=2))).sort((a,b)=>scoreAIMonster(b)-scoreAIMonster(a));
  let chosen=monsters[0]||null;
- if(chosen&&duel.aMon.length<5){let need=chosen.level>=7?2:chosen.level>=5?1:0;for(let n=0;n<need;n++){let t=duel.aMon.pop();duel.aGY.push(t);log('AI Tributes '+t.name+'.')}duel.aHand.splice(duel.aHand.indexOf(chosen),1);duel.aMon.push({...chosen,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});duel.aDrawLocked=true;resolveEffect(chosen,'ai');log('AI '+(need?'Tribute ':'')+'Summons '+chosen.name+'.');if(checkEnd())return;}
+ if(chosen&&duel.aMon.length<5){let need=chosen.level>=7?2:chosen.level>=5?1:0;for(let n=0;n<need;n++){let t=duel.aMon.pop();duel.aGY.push(t);log('AI Tributes '+t.name+'.')}duel.aHand.splice(duel.aHand.indexOf(chosen),1);duel.aMon.push({...chosen,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});duel.aDrawLocked=true;if((chosen.activation||'auto')==='auto')resolveEffect(chosen,'ai');log('AI '+(need?'Tribute ':'')+'Summons '+chosen.name+'.');if(checkEnd())return;}
  let spellCandidates=duel.aHand.filter(c=>c.type==='Spell').map(c=>({card:c,score:(()=>{switch(c.effect){
  case 'wipe':return duel.pMon.length>=2?120:duel.pMon.length?35:-100;
  case 'devour':return duel.pMon.length?105:-100;
