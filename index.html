@@ -430,7 +430,7 @@ async function normalSummon(){
  indexes.forEach(i=>{let t=duel.pMon.splice(i,1)[0];duel.pGY.push(t);log(t.name+' is Tributed and sent to the Graveyard.');});
  duel.pMon.push({...c,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});duel.pDrawLocked=true;
  duel.pHand.splice(duel.selected,1);duel.selected=-1;duel.normal=true;
- sfx(need?'tribute':'summon');await resolveMonsterAbilities(c,'player','auto');log((need?'Tribute Summon ':'Normal Summon ')+c.name+'.');renderDuel();
+ sfx(need?'tribute':'summon');await resolveMonsterAbilities(c,'player','auto');log((need?'Tribute Summon ':'Normal Summon ')+c.name+'.');await applyContinuousWipes();renderDuel();
 }
 async function activateSpell(){
  if(!duel||duel.side!=='player'||duel.over)return;
@@ -452,7 +452,7 @@ async function activateSpell(){
      duel.pMon[n].atk=(duel.pMon[n].atk||0)+500;duel.pMon[n].equipped=(duel.pMon[n].equipped||0)+500;duel.pDrawLocked=true;
    }
    if(c.subtype==='Field'){if(duel.fieldSpell)duel.pGY.push(duel.fieldSpell);duel.fieldSpell=c;duel.pDrawLocked=true;log(c.name+' becomes your Field Spell.');}
-   else if(c.subtype==='Continuous'){duel.pBack.push({...c,set:false,continuous:true,setSide:'player'});duel.pDrawLocked=true;if(c.effect!=='leech')await resolveEffect(c,'player');log(c.name+' remains face-up in your Magic Zone with its Continuous effect active.');}
+   else if(c.subtype==='Continuous'){duel.pBack.push({...c,set:false,continuous:true,setSide:'player'});duel.pDrawLocked=true;if(c.effect!=='leech')await resolveEffect(c,'player');log(c.name+' remains face-up in your Magic Zone with its Continuous effect active.');await applyContinuousWipes();}
    duel.pHand.splice(duel.selected,1);duel.selected=-1;
  }else{
    duel.pHand.splice(duel.selected,1);duel.selected=-1;duel.pDrawLocked=true;sfx('spell');await resolveEffect(c,'player');duel.pGY.push(c);log('You activate '+c.name+'.');
@@ -519,7 +519,8 @@ async function resolveEffect(c,side){
  checkEnd();
 }
 function monsterAbilities(c){return Array.isArray(c.abilities)&&c.abilities.length?c.abilities:[{effect:c.effect||'none',activation:c.activation||'auto'}]}
-async function resolveMonsterAbilities(c,side,mode='auto'){const abilities=monsterAbilities(c);for(let i=0;i<abilities.length;i++){const a=abilities[i];if(a.effect==='none'||(a.activation||'auto')!==mode)continue;await resolveEffect({...c,effect:a.effect},side);log(c.name+' uses ability '+(i+1)+': '+effectLabel(a.effect)+'.');}}
+async function resolveMonsterAbilities(c,side,mode='auto'){const abilities=monsterAbilities(c);for(let i=0;i<abilities.length;i++){const a=abilities[i],activation=a.activation||'auto';if(a.effect==='none'||(activation!==mode&&!(mode==='auto'&&activation==='continuous')))continue;await resolveEffect({...c,effect:a.effect},side);log(c.name+' uses ability '+(i+1)+': '+effectLabel(a.effect)+'.');}}
+async function applyContinuousWipes(){if(!duel||duel.over)return;for(const side of ['player','ai']){const own=side==='player'?duel.pMon:duel.aMon,enemy=side==='player'?duel.aMon:duel.pMon,enemyGY=side==='player'?duel.aGY:duel.pGY;const sources=[];own.filter(m=>!m.set).forEach(m=>monsterAbilities(m).forEach(a=>{if(a.activation==='continuous'&&a.effect==='wipe')sources.push(m.name)}));(side==='player'?duel.pBack:duel.aBack).filter(c=>c.continuous&&!c.set&&c.effect==='wipe').forEach(c=>sources.push(c.name));if(sources.length&&enemy.length){const count=enemy.length;enemyGY.push(...enemy.splice(0));log(sources.join(', ')+' continuously destroys all '+count+' opposing Monsters.');}}checkEnd();}
 async function activateMonsterAbility(){if(!duel||duel.side!=='player'||duel.over)return;const m=duel.pMon.find(x=>x.selected);if(!m)return alert('Select one of your face-up Monsters first.');if(m.set)return alert('A face-down Monster cannot activate abilities.');const choices=monsterAbilities(m).map((a,i)=>({a,i})).filter(x=>(x.a.activation||'auto')==='manual'&&x.a.effect!=='none'&&(!m.abilityUsedTurn||m.abilityUsedTurn[x.i]!==duel.turn));if(!choices.length)return alert('This Monster has no available Manual ability right now. Quick Effects can be used when the opponent makes a move.');const menu=choices.map(x=>(x.i+1)+': '+effectLabel(x.a.effect)).join('\\n');const n=+(prompt('Choose a Manual ability to activate:\\n'+menu)||0)-1,choice=choices.find(x=>x.i===n);if(!choice)return;m.abilityUsedTurn=m.abilityUsedTurn||{};m.abilityUsedTurn[n]=duel.turn;await resolveEffect({...m,effect:choice.a.effect},'player');log(m.name+' activates Manual ability '+(n+1)+'.');renderDuel();}
 async function offerQuickResponses(trigger){if(!duel||duel.over)return;const options=[];duel.pMon.forEach(m=>{if(m.set)return;monsterAbilities(m).forEach((a,ai)=>{if((a.activation||'auto')==='quick'&&a.effect!=='none'&&(!m.abilityUsedTurn||m.abilityUsedTurn[ai]!==duel.turn))options.push({m,a,ai});});});if(!options.length)return;if(!confirm('QUICK EFFECT RESPONSE\\n'+trigger+'\\n\\nActivate a Quick Effect now?'))return;const menu=options.map((x,i)=>(i+1)+': '+x.m.name+' — Ability '+(x.ai+1)+': '+effectLabel(x.a.effect)).join('\\n');const n=+(prompt('Choose a Quick Effect:\\n'+menu)||0)-1,choice=options[n];if(!choice)return;choice.m.abilityUsedTurn=choice.m.abilityUsedTurn||{};choice.m.abilityUsedTurn[choice.ai]=duel.turn;log('You respond to '+trigger+' with '+choice.m.name+' — '+effectLabel(choice.a.effect)+'.');await resolveEffect({...choice.m,effect:choice.a.effect},'player');renderDuel();}
 function applyTurnStartEffects(activeSide){
@@ -585,7 +586,7 @@ async function aiTurn(){
  if(duel.aHand.length<5)duel.aHand.push(duel.aDeck.pop());else log('AI skips its draw because its hand is full.');if(checkEnd())return;
  let monsters=duel.aHand.filter(c=>c.type==='Monster'&&(c.level<5||(c.level<7&&duel.aMon.length>=1)||(c.level>=7&&duel.aMon.length>=2))).sort((a,b)=>scoreAIMonster(b)-scoreAIMonster(a));
  let chosen=monsters[0]||null;
- if(chosen&&duel.aMon.length<5){let need=chosen.level>=7?2:chosen.level>=5?1:0;for(let n=0;n<need;n++){let t=duel.aMon.pop();duel.aGY.push(t);log('AI Tributes '+t.name+'.')}duel.aHand.splice(duel.aHand.indexOf(chosen),1);duel.aMon.push({...chosen,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});duel.aDrawLocked=true;await resolveMonsterAbilities(chosen,'ai','auto');log('AI '+(need?'Tribute ':'')+'Summons '+chosen.name+'.');await offerQuickResponses('The AI Summoned '+chosen.name+'.');if(checkEnd())return;}
+ if(chosen&&duel.aMon.length<5){let need=chosen.level>=7?2:chosen.level>=5?1:0;for(let n=0;n<need;n++){let t=duel.aMon.pop();duel.aGY.push(t);log('AI Tributes '+t.name+'.')}duel.aHand.splice(duel.aHand.indexOf(chosen),1);duel.aMon.push({...chosen,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});duel.aDrawLocked=true;await resolveMonsterAbilities(chosen,'ai','auto');log('AI '+(need?'Tribute ':'')+'Summons '+chosen.name+'.');await applyContinuousWipes();if(checkEnd())return;await offerQuickResponses('The AI Summoned '+chosen.name+'.');if(checkEnd())return;}
  let spellCandidates=duel.aHand.filter(c=>c.type==='Spell').map(c=>({card:c,score:(()=>{switch(c.effect){
  case 'wipe':return duel.pMon.length>=2?120:duel.pMon.length?35:-100;
  case 'devour':return duel.pMon.length?105:-100;
