@@ -277,7 +277,7 @@ const abilityEffectOptions=[['none','No effect'],['draw','Draw 1 card'],['heal',
 function effectLabel(effect){return (abilityEffectOptions.find(x=>x[0]===effect)||[effect,effect])[1]}
 function activationLabel(mode){return mode==='manual'?'Manual':mode==='quick'?'Quick Effect':'Automatic'}
 function readAbilityFields(){const count=Math.max(1,Math.min(3,+$('abilityCount').value||1)),out=[];for(let i=1;i<=count;i++){const effect=$('abilityEffect'+i)?.value||'none',activation=$('abilityActivation'+i)?.value||'auto';out.push({effect,activation});}return out}
-function renderAbilityFields(existing=[]){const count=Math.max(1,Math.min(3,+$('abilityCount').value||1));$('abilityFields').innerHTML=Array.from({length:count},(_,i)=>{const n=i+1,a=existing[i]||{effect:'none',activation:'auto'};return '<div class="ability-editor-row"><b>Ability '+n+'</b><label for="abilityEffect'+n+'">Effect</label><select id="abilityEffect'+n+'" onchange="preview()">'+abilityEffectOptions.map(x=>'<option value="'+x[0]+'" '+(a.effect===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select><label for="abilityActivation'+n+'">Activation</label><select id="abilityActivation'+n+'" onchange="preview()"><option value="auto" '+((a.activation||'auto')==='auto'?'selected':'')+'>Automatic</option><option value="manual" '+(a.activation==='manual'?'selected':'')+'>Manual (your turn)</option><option value="quick" '+(a.activation==='quick'?'selected':'')+'>Quick Effect (opponent-turn responses coming soon)</option></select></div>'}).join('')}
+function renderAbilityFields(existing=[]){const count=Math.max(1,Math.min(3,+$('abilityCount').value||1));$('abilityFields').innerHTML=Array.from({length:count},(_,i)=>{const n=i+1,a=existing[i]||{effect:'none',activation:'auto'};return '<div class="ability-editor-row"><b>Ability '+n+'</b><label for="abilityEffect'+n+'">Effect</label><select id="abilityEffect'+n+'" onchange="preview()">'+abilityEffectOptions.map(x=>'<option value="'+x[0]+'" '+(a.effect===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select><label for="abilityActivation'+n+'">Activation</label><select id="abilityActivation'+n+'" onchange="preview()"><option value="auto" '+((a.activation||'auto')==='auto'?'selected':'')+'>Automatic</option><option value="manual" '+(a.activation==='manual'?'selected':'')+'>Manual (your turn)</option><option value="quick" '+(a.activation==='quick'?'selected':'')+'>Quick Effect</option><option value="continuous" '+(a.activation==='continuous'?'selected':'')+'>Continuous (remains active while face-up)</option></select></div>'}).join('')}
 function updateCardTypeEditor(){const monster=$('type').value==='Monster';$('monsterAbilityEditor').classList.toggle('hidden',!monster);$('legacyEffectEditor').classList.toggle('hidden',monster);if(monster&&!$('abilityFields').children.length)renderAbilityFields();preview()}
 $('abilityCount').addEventListener('change',()=>{const old=readAbilityFields();renderAbilityFields(old);preview()});
 $('type').addEventListener('change',updateCardTypeEditor);
@@ -452,7 +452,7 @@ async function activateSpell(){
      duel.pMon[n].atk=(duel.pMon[n].atk||0)+500;duel.pMon[n].equipped=(duel.pMon[n].equipped||0)+500;duel.pDrawLocked=true;
    }
    if(c.subtype==='Field'){if(duel.fieldSpell)duel.pGY.push(duel.fieldSpell);duel.fieldSpell=c;duel.pDrawLocked=true;log(c.name+' becomes your Field Spell.');}
-   else if(c.subtype==='Continuous'){duel.pBack.push({...c,set:false,continuous:true});duel.pDrawLocked=true;log(c.name+' remains face-up in your Magic Zone.');}
+   else if(c.subtype==='Continuous'){duel.pBack.push({...c,set:false,continuous:true,setSide:'player'});duel.pDrawLocked=true;if(c.effect!=='leech')await resolveEffect(c,'player');log(c.name+' remains face-up in your Magic Zone with its Continuous effect active.');}
    duel.pHand.splice(duel.selected,1);duel.selected=-1;
  }else{
    duel.pHand.splice(duel.selected,1);duel.selected=-1;duel.pDrawLocked=true;sfx('spell');await resolveEffect(c,'player');duel.pGY.push(c);log('You activate '+c.name+'.');
@@ -528,8 +528,10 @@ function applyTurnStartEffects(activeSide){
  if(duel.turnStartKey===key)return;
  duel.turnStartKey=key;
  const source=activeSide==='player'?duel.aMon:duel.pMon;
+ const magic=activeSide==='player'?duel.aBack:duel.pBack;
  const lpKey=activeSide==='player'?'pLP':'aLP';
- source.forEach(m=>{const leeches=monsterAbilities(m).filter(a=>a.effect==='leech'&&(a.activation||'auto')==='auto').length;for(let i=0;i<leeches;i++){duel[lpKey]-=500;log(m.name+' drains 500 LP at the start of the turn with Soul Leech.');}});
+ source.forEach(m=>{const leeches=monsterAbilities(m).filter(a=>a.effect==='leech'&&['auto','continuous'].includes(a.activation||'auto')).length;for(let i=0;i<leeches;i++){duel[lpKey]-=500;log(m.name+' drains 500 LP at the start of the turn with Soul Leech.');}});
+ magic.filter(c=>c.continuous&&!c.set&&c.effect==='leech').forEach(c=>{duel[lpKey]-=500;log(c.name+' drains 500 LP at the start of the turn with its Continuous effect.');});
  return checkEnd();
 }
 function attack(){
