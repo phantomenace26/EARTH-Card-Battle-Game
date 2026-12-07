@@ -187,10 +187,10 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()
 function log(s){if(!duel)return;duel.log.unshift(s);$('log').innerHTML=duel.log.slice(0,35).map(esc).join('<br>')}
 // Offline sound cues synthesized locally; no downloaded audio or network access.
 let audioCtx=null;function sfx(kind){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime,notes={summon:[440,660],tribute:[220,330,660],spell:[660,880],flip:[330,550],special:[330,660,990],attack:[180,120],aiDone:[523,659,784,1047],yourTurn:[784,988,1175]}[kind]||[440],turnCue=kind==='aiDone'||kind==='yourTurn',step=turnCue?0.13:0.09;notes.forEach((hz,i)=>{const t=now+i*step,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=turnCue?'triangle':'sine';o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(turnCue?.14:.11,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.22)})}catch(e){/* Audio is optional; duel remains playable if unavailable. */}}
-function startDuel(){if($('battleMode')&&$('battleMode').value==='local'&&!nextMode)return startLocalDuel();if(deck.length<20||deck.length>40)return alert('Build a deck containing 20–40 cards first.');if(deck.some(c=>!validStats(c)))return alert('Your deck contains an invalid monster stat total.');let aiDeck=starter.flatMap(c=>[{...c},{...c},{...c}]);duel={mode:nextMode||'ai',path:story.path,pLP:8000,aLP:8000,pDeck:shuffle(deck.map(c=>({...c}))),aDeck:shuffle(aiDeck),pHand:[],aHand:[],pMon:[],aMon:[],pBack:[],aBack:[],pGY:[],aGY:[],turn:1,side:'player',phase:'Draw Phase',normal:false,selected:-1,selectedTarget:null,log:[],over:false,ai:$('opponent').value};nextMode='';for(let i=0;i<5;i++){duel.pHand.push(duel.pDeck.pop());duel.aHand.push(duel.aDeck.pop())}log('Duel begins. Both players start at 8,000 LP.');page('duel');renderDuel()}
+function startDuel(){if($('battleMode')&&$('battleMode').value==='local'&&!nextMode)return startLocalDuel();if(deck.length<20||deck.length>40)return alert('Build a deck containing 20–40 cards first.');if(deck.some(c=>!validStats(c)))return alert('Your deck contains an invalid monster stat total.');let aiDeck=starter.flatMap(c=>[{...c},{...c},{...c}]);duel={mode:nextMode||'ai',path:story.path,pLP:8000,aLP:8000,pDeck:shuffle(deck.map(c=>({...c}))),aDeck:shuffle(aiDeck),pHand:[],aHand:[],pDrawLocked:false,aDrawLocked:false,pMon:[],aMon:[],pBack:[],aBack:[],pGY:[],aGY:[],turn:1,side:'player',phase:'Draw Phase',normal:false,selected:-1,selectedTarget:null,log:[],over:false,ai:$('opponent').value};nextMode='';for(let i=0;i<5;i++){duel.pHand.push(duel.pDeck.pop());duel.aHand.push(duel.aDeck.pop())}log('Duel begins. Both players start at 8,000 LP.');page('duel');renderDuel()}
 function validBattleDeck(){if(deck.length<20||deck.length>40)return alert('Build a deck containing 20–40 cards first.'),false;if(deck.some(c=>!validStats(c)))return alert('Your deck contains an invalid monster stat total.'),false;return true;}
 function startLocalDuel(){if(!validBattleDeck())return;let pCards=shuffle(deck.map(c=>({...c}))),aCards=shuffle(deck.map(c=>({...c})));duel={mode:'local',localPlayer:1,pLP:8000,aLP:8000,pDeck:pCards,aDeck:aCards,pHand:[],aHand:[],pMon:[],aMon:[],pBack:[],aBack:[],pGY:[],aGY:[],turn:1,side:'player',phase:'Draw Phase',normal:false,selected:-1,selectedTarget:null,log:[],over:false,ai:'local'};for(let i=0;i<5;i++){duel.pHand.push(duel.pDeck.pop());duel.aHand.push(duel.aDeck.pop())}nextMode='';log('Local battle begins. Each player uses a shuffled copy of your active deck. Player 1 starts.');$('playerName').textContent='PLAYER 1';$('aiName').textContent='PLAYER 2';$('handoff').classList.remove('show');page('duel');renderDuel();}
-function swapLocalSides(){['LP','Deck','Hand','Mon','Back','GY'].forEach(k=>{let a='p'+k,b='a'+k,t=duel[a];duel[a]=duel[b];duel[b]=t;});duel.localPlayer=duel.localPlayer===1?2:1;duel.selected=-1;duel.selectedTarget=null;duel.normal=false;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>{m.attacked=false;m.selected=false});duel.turn++;duel.phase='Draw Phase';$('playerName').textContent='PLAYER '+duel.localPlayer;$('aiName').textContent='PLAYER '+(duel.localPlayer===1?2:1);}
+function swapLocalSides(){['LP','Deck','Hand','Mon','Back','GY'].forEach(k=>{let a='p'+k,b='a'+k,t=duel[a];duel[a]=duel[b];duel[b]=t;});duel.localPlayer=duel.localPlayer===1?2:1;duel.selected=-1;duel.selectedTarget=null;duel.normal=false;duel.pDrawLocked=false;duel.aDrawLocked=false;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>{m.attacked=false;m.selected=false});duel.turn++;duel.phase='Draw Phase';$('playerName').textContent='PLAYER '+duel.localPlayer;$('aiName').textContent='PLAYER '+(duel.localPlayer===1?2:1);}
 function revealLocalTurn(){if(!duel||duel.mode!=='local')return;$('handoff').classList.remove('show');renderDuel();}
 function roomServiceBase(){let value=$('roomService').value.trim().replace(/\/$/,'');if(!/^https:\/\//i.test(value))throw new Error('Enter the HTTPS URL of the deployed EARTH room service.');return value;}
 function roomStatus(message){$('privateStatus').textContent=message;}
@@ -210,7 +210,7 @@ async function preparePrivateRoom(){try{if(!validBattleDeck())return;if(remoteSo
 async function joinPrivateRoom(){try{if(!validBattleDeck())return;if(remoteSocket)remoteSocket.close();remoteCode='';remoteToken='';remotePeerDeck=null;remoteSeat=2;const base=roomServiceBase(),code=$('inviteCode').value.trim().toUpperCase();remoteBase=base;if(!code)return roomStatus('Enter the private invitation code from your opponent.');roomStatus('Joining private room…');const response=await fetch(base+'/api/rooms/'+encodeURIComponent(code)+'/join',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not join this room.');remoteCode=code;remoteToken=data.token;await connectPrivateSocket(base,code,remoteToken);saveRemoteSession();$('copyInvite').disabled=true;$('startRemote').disabled=true;roomStatus('Joined room '+code+'. Waiting for the host to start the battle.');}catch(err){roomStatus(err.message+' Check the code and try again.');}}
 function copyInviteLink(){if(!remoteCode)return;const link=location.origin+location.pathname+'?earthRoom='+encodeURIComponent(remoteCode)+'&earthService='+encodeURIComponent(roomServiceBase());if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(()=>roomStatus('Invite link copied. Send it to your opponent.')).catch(()=>{prompt('Copy this invitation link:',link);});}else prompt('Copy this invitation link:',link);}
 function startRemoteDuel(){if(remoteSeat!==1||!remotePeerDeck)return alert('Only the room host can start after the other player has joined and shared a deck.');if(!validBattleDeck())return;if(remotePeerDeck.length<20||remotePeerDeck.length>40)return alert('The other player’s deck must contain 20–40 cards. Ask them to rebuild their deck and rejoin.');remoteWinnerAnnounced=false;remoteLastStateAt=0;$('startRemote').disabled=true;duel={mode:'remote',localSeat:1,pLP:8000,aLP:8000,pDeck:shuffle(deck.map(c=>({...c}))),aDeck:shuffle(remotePeerDeck.map(c=>({...c}))),pHand:[],aHand:[],pMon:[],aMon:[],pBack:[],aBack:[],pGY:[],aGY:[],turn:1,side:'player',phase:'Draw Phase',normal:false,selected:-1,selectedTarget:null,log:[],over:false,ai:'remote'};for(let i=0;i<5;i++){duel.pHand.push(duel.pDeck.pop());duel.aHand.push(duel.aDeck.pop());}log('Private EARTH battle begins. Both players start at 8,000 LP.');$('playerName').textContent='YOU · PLAYER 1';$('aiName').textContent='PLAYER 2';page('duel');renderDuel();remoteSendState(1);roomStatus('Battle started. You take the first turn.');}
-function draw(){if(!duel||duel.over||duel.side!=='player')return;if(!duel.pDeck.length){finish(false,'You ran out of cards.');return}duel.pHand.push(duel.pDeck.pop());log('You draw a card.');if(checkEnd())return;duel.phase='Main Phase 1';renderDuel()}
+function draw(){if(!duel||duel.over||duel.side!=='player')return;if(duel.pDrawLocked)return alert('You cannot draw after playing a card this turn.');if(duel.pHand.length>=5)return alert('Your hand is full. You can hold only 5 cards.');if(!duel.pDeck.length){finish(false,'You ran out of cards.');return}duel.pHand.push(duel.pDeck.pop());log('You draw a card. ('+duel.pHand.length+'/5)');if(checkEnd())return;duel.phase='Main Phase 1';renderDuel()}
 function selectedCard(){return duel&&duel.pHand[duel.selected]}
 let tributePending=null,tributeChosen=[];
 function tributeSelection(field,needed){
@@ -241,7 +241,7 @@ async function normalSummon(){
  let need=c.level>=7?2:c.level>=5?1:0, indexes=await tributeSelection(duel.pMon,need);
  if(indexes===null)return;
  indexes.forEach(i=>{let t=duel.pMon.splice(i,1)[0];duel.pGY.push(t);log(t.name+' is Tributed and sent to the Graveyard.');});
- duel.pMon.push({...c,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});
+ duel.pMon.push({...c,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});duel.pDrawLocked=true;
  duel.pHand.splice(duel.selected,1);duel.selected=-1;duel.normal=true;
  sfx(need?'tribute':'summon');resolveEffect(c,'player');log((need?'Tribute Summon ':'Normal Summon ')+c.name+'.');renderDuel();
 }
@@ -254,13 +254,13 @@ function activateSpell(){
      if(!duel.pMon.length)return alert('Choose a monster on your field before activating an Equip Spell.');
      let names=duel.pMon.map((m,i)=>(i+1)+': '+m.name).join('\\n'),n=+(prompt('Choose a monster to equip:\\n'+names)||0)-1;
      if(n<0||n>=duel.pMon.length)return;
-     duel.pMon[n].atk=(duel.pMon[n].atk||0)+500;duel.pMon[n].equipped=(duel.pMon[n].equipped||0)+500;
+     duel.pMon[n].atk=(duel.pMon[n].atk||0)+500;duel.pMon[n].equipped=(duel.pMon[n].equipped||0)+500;duel.pDrawLocked=true;
    }
-   if(c.subtype==='Field'){if(duel.fieldSpell)duel.pGY.push(duel.fieldSpell);duel.fieldSpell=c;log(c.name+' becomes your Field Spell.');}
-   else if(c.subtype==='Continuous'){duel.pBack.push({...c,set:false,continuous:true});log(c.name+' remains face-up in your Magic Zone.');}
+   if(c.subtype==='Field'){if(duel.fieldSpell)duel.pGY.push(duel.fieldSpell);duel.fieldSpell=c;duel.pDrawLocked=true;log(c.name+' becomes your Field Spell.');}
+   else if(c.subtype==='Continuous'){duel.pBack.push({...c,set:false,continuous:true});duel.pDrawLocked=true;log(c.name+' remains face-up in your Magic Zone.');}
    duel.pHand.splice(duel.selected,1);duel.selected=-1;
  }else{
-   duel.pHand.splice(duel.selected,1);duel.selected=-1;sfx('spell');resolveEffect(c,'player');duel.pGY.push(c);log('You activate '+c.name+'.');
+   duel.pHand.splice(duel.selected,1);duel.selected=-1;duel.pDrawLocked=true;sfx('spell');resolveEffect(c,'player');duel.pGY.push(c);log('You activate '+c.name+'.');
  }
  renderDuel();
 }
@@ -272,11 +272,11 @@ async function setCard(){
    if(duel.normal)return alert('You already used your one Normal Summon or Normal Set this turn.');
    let need=c.level>=7?2:c.level>=5?1:0,indexes=await tributeSelection(duel.pMon,need);if(indexes===null)return;
    indexes.forEach(i=>{let t=duel.pMon.splice(i,1)[0];duel.pGY.push(t);log(t.name+' is Tributed and sent to the Graveyard.');});
-   duel.pMon.push({...c,pos:'DEF',set:true,setTurn:duel.turn,attacked:false});duel.normal=true;if(need)sfx('tribute');
+   duel.pMon.push({...c,pos:'DEF',set:true,setTurn:duel.turn,attacked:false});duel.pDrawLocked=true;duel.normal=true;if(need)sfx('tribute');
    log((need?'Tribute Set ':'Set ')+c.name+' face-down in Defense Position.');
  }else if(c.type==='Spell'){
    if(duel.pBack.filter(x=>!x.continuous).length>=5)return alert('Magic Zones full.');
-   duel.pBack.push({...c,set:true,setTurn:duel.turn,setSide:'player'});log('You Set '+c.name+'.');
+   duel.pBack.push({...c,set:true,setTurn:duel.turn,setSide:'player'});duel.pDrawLocked=true;log('You Set '+c.name+'.');
  }else return alert('This card cannot be Set.');
  duel.pHand.splice(duel.selected,1);duel.selected=-1;renderDuel();
 }
@@ -290,7 +290,7 @@ function flipSummon(){
 function changePosition(){if(!duel||duel.side!=='player'||duel.over)return;let m=duel.pMon.find(x=>x.selected);if(!m)return alert('Select a monster on your field by tapping its zone.');if(m.summonedTurn===duel.turn||m.setTurn===duel.turn)return alert('A monster cannot manually change its battle position the turn it was Summoned or Set.');if(m.attacked)return alert('A monster that attacked this turn cannot change position.');if(m.flippedTurn===duel.turn)return alert('A monster that was Flip Summoned this turn cannot change position.');if(m.changedPositionTurn===duel.turn)return alert('A monster can manually change its battle position only once per turn.');m.pos=m.pos==='ATK'?'DEF':'ATK';m.changedPositionTurn=duel.turn;log(m.name+' changes to '+m.pos+' position.');renderDuel()}
 function resolveEffect(c,side){
  let you=side==='player',hand=duel[you?'pHand':'aHand'],deckNow=duel[you?'pDeck':'aDeck'],field=duel[you?'pMon':'aMon'],enemy=duel[you?'aMon':'pMon'],gy=duel[you?'pGY':'aGY'],enemyGY=duel[you?'aGY':'pGY'],lpKey=you?'pLP':'aLP',enemyLP=you?'aLP':'pLP';
- if(c.effect==='heal'){duel[lpKey]=Math.min(8000,duel[lpKey]+500);log(c.name+' restores 500 LP.')}
+ if(c.effect==='draw'){if(!duel[you?'pDrawLocked':'aDrawLocked']&&hand.length<5&&deckNow.length)hand.push(deckNow.pop());else log(c.name+' cannot draw: hand full or drawing is locked.');}\n else if(c.effect==='heal'){duel[lpKey]=Math.min(8000,duel[lpKey]+500);log(c.name+' restores 500 LP.')}
  else if(c.effect==='heal2000'){duel[lpKey]=Math.min(8000,duel[lpKey]+2000);log(c.name+' restores up to 2,000 LP.')}
  else if(c.effect==='burn'){duel[enemyLP]-=500;log(c.name+' inflicts 500 damage.')}
  else if(c.effect==='drain'){duel[enemyLP]-=1000;log(c.name+' drains 1,000 LP from the opponent.')}
@@ -318,7 +318,7 @@ function attack(){
  }else{duel.aLP-=m.atk;log(m.name+' attacks directly for '+m.atk+' damage.');}
  checkEnd();renderDuel();
 }
-function endTurn(){if(!duel||duel.side!=='player'||duel.over)return;if(duel.mode==='remote'){duel.turn++;duel.normal=false;duel.selected=-1;duel.selectedTarget=null;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>{m.attacked=false;m.selected=false});duel.phase='Draw Phase';duel.side='remote';log('Your turn ended. Waiting for your opponent.');remoteSendState(remoteSeat===1?2:1);renderDuel();roomStatus('Turn passed. Waiting for your opponent.');return;}if(duel.mode==='local'){swapLocalSides();log('Player '+(duel.localPlayer===1?2:1)+' ended their turn. Pass the device to Player '+duel.localPlayer+'.');renderDuel();$('handoffTitle').textContent='Player '+duel.localPlayer+'’s turn';$('handoffText').textContent='Hand the device to Player '+duel.localPlayer+'. The previous player’s hand is hidden.';$('handoff').classList.add('show');return;}duel.side='ai';duel.selectedTarget=null;duel.turn++;duel.normal=false;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>{m.attacked=false});duel.phase='AI Turn';renderDuel();setTimeout(aiTurn,450)}
+function endTurn(){if(!duel||duel.side!=='player'||duel.over)return;if(duel.mode==='remote'){duel.turn++;duel.normal=false;duel.selected=-1;duel.selectedTarget=null;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>{m.attacked=false;m.selected=false});duel.phase='Draw Phase';duel.side='remote';log('Your turn ended. Waiting for your opponent.');remoteSendState(remoteSeat===1?2:1);renderDuel();roomStatus('Turn passed. Waiting for your opponent.');return;}if(duel.mode==='local'){swapLocalSides();log('Player '+(duel.localPlayer===1?2:1)+' ended their turn. Pass the device to Player '+duel.localPlayer+'.');renderDuel();$('handoffTitle').textContent='Player '+duel.localPlayer+'’s turn';$('handoffText').textContent='Hand the device to Player '+duel.localPlayer+'. The previous player’s hand is hidden.';$('handoff').classList.add('show');return;}duel.side='ai';duel.selectedTarget=null;duel.turn++;duel.normal=false;duel.pDrawLocked=false;duel.aDrawLocked=false;duel.pDrawLocked=false;duel.aDrawLocked=false;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>{m.attacked=false});duel.phase='AI Turn';renderDuel();setTimeout(aiTurn,450)}
 function chooseAITarget(attacker, defenders){
  // Prefer a safe destruction, then a favorable battle; avoid sacrificing a Monster unnecessarily.
  let bestIndex=-1,bestScore=-Infinity;
@@ -339,11 +339,11 @@ function chooseAITarget(attacker, defenders){
 }
 function aiTurn(){
  if(!duel||duel.over)return;if(!duel.aDeck.length){checkEnd();return;}
- duel.aHand.push(duel.aDeck.pop());if(checkEnd())return;
+ if(duel.aHand.length<5)duel.aHand.push(duel.aDeck.pop());else log('AI skips its draw because its hand is full.');if(checkEnd())return;
  let monsters=duel.aHand.filter(c=>c.type==='Monster').sort((a,b)=>b.atk-a.atk);
  let chosen=monsters.find(c=>c.level<5||(c.level<7&&duel.aMon.length>=1)||(c.level>=7&&duel.aMon.length>=2));
- if(chosen&&duel.aMon.length<5){let need=chosen.level>=7?2:chosen.level>=5?1:0;for(let n=0;n<need;n++){let t=duel.aMon.pop();duel.aGY.push(t);log('AI Tributes '+t.name+'.')}duel.aHand.splice(duel.aHand.indexOf(chosen),1);duel.aMon.push({...chosen,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});resolveEffect(chosen,'ai');log('AI '+(need?'Tribute ':'')+'Summons '+chosen.name+'.');if(checkEnd())return;}
- let spell=duel.aHand.find(c=>c.type==='Spell');if(spell){duel.aHand.splice(duel.aHand.indexOf(spell),1);sfx('spell');resolveEffect(spell,'ai');duel.aGY.push(spell);log('AI activates '+spell.name+'.');if(checkEnd())return;}
+ if(chosen&&duel.aMon.length<5){let need=chosen.level>=7?2:chosen.level>=5?1:0;for(let n=0;n<need;n++){let t=duel.aMon.pop();duel.aGY.push(t);log('AI Tributes '+t.name+'.')}duel.aHand.splice(duel.aHand.indexOf(chosen),1);duel.aMon.push({...chosen,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});duel.aDrawLocked=true;resolveEffect(chosen,'ai');log('AI '+(need?'Tribute ':'')+'Summons '+chosen.name+'.');if(checkEnd())return;}
+ let spell=duel.aHand.find(c=>c.type==='Spell');if(spell){duel.aHand.splice(duel.aHand.indexOf(spell),1);duel.aDrawLocked=true;sfx('spell');resolveEffect(spell,'ai');duel.aGY.push(spell);log('AI activates '+spell.name+'.');if(checkEnd())return;}
  for(let m of [...duel.aMon]){
   if(duel.over)return;if(!duel.aMon.includes(m)||m.pos!=='ATK'||m.set)continue;
   if(duel.pMon.length){
