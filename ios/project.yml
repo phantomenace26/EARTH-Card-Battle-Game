@@ -1,0 +1,22 @@
+name: EARTH
+options:
+  bundleIdPrefix: com.phantomenace
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  EARTH:
+    type: application
+    platform: iOS
+    sources:
+      - path: EARTH
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phantomenace.earth
+        PRODUCT_NAME: EARTH
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: EARTH
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Choose artwork for your custom EARTH cards."
+        INFOPLIST_KEY_UICameraUsageDescription: "Take photos to create custom EARTH cards."
