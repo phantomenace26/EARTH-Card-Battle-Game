@@ -4,6 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11131c">
 <meta name="description" content="Build custom Monster and Magic decks, challenge AI rivals, and battle your way through EARTH.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EARTH">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/earth-icon.svg">
+<link rel="apple-touch-icon" href="/earth-icon.svg">
 <title>EARTH — Card Battle Game</title>
 <style>
 :root{color-scheme:dark;--bg:#10131c;--panel:#1b2030;--panel2:#252c40;--gold:#e9bd62;--ink:#f4f0e7;--muted:#aeb6c8;--line:#48516a;--red:#d86b70;--green:#75c79a}
@@ -731,5 +738,5 @@ function tournamentDuel(){if(tour>=4){tour=0;persist()}$('opponent').value=['roo
 function init(){refresh();$('playerName').textContent='YOU';renderWorld();}
 init();
 const roomParams=new URLSearchParams(location.search),roomFromLink=roomParams.get('earthRoom'),serviceFromLink=roomParams.get('earthService');if(serviceFromLink)$('roomService').value=serviceFromLink;if(roomFromLink){$('inviteCode').value=roomFromLink.toUpperCase();page('play');roomStatus('Invitation code loaded. Check your deck, then tap Join room.');}try{const savedRoom=JSON.parse(sessionStorage.getItem('earth_room_session')||'null');if(savedRoom&&savedRoom.base&&savedRoom.code&&savedRoom.token&&savedRoom.seat){remoteBase=savedRoom.base;remoteCode=savedRoom.code;remoteToken=savedRoom.token;remoteSeat=savedRoom.seat;$('roomService').value=remoteBase;$('inviteCode').value=remoteCode;page('play');roomStatus('Reconnecting to your last private room…');connectPrivateSocket(remoteBase,remoteCode,remoteToken).then(()=>roomStatus('Reconnected to private room '+remoteCode+'.')).catch(err=>roomStatus(err.message));}}catch(e){}
-</script><div id="tributeModal" class="hidden" aria-hidden="true"></div>
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('EARTH offline setup unavailable:',err)));}</script><div id="tributeModal" class="hidden" aria-hidden="true"></div>
 </body></html>
