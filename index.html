@@ -263,7 +263,23 @@ let factionXP=(()=>{try{return JSON.parse(localStorage.getItem('earth_faction_xp
 let imageData='',editingCardId=null,duel=null,selected=-1,nextMode='';
 let remoteSocket=null,remoteSeat=0,remoteCode='',remoteToken='',remoteBase='',remotePeerDeck=null,remoteApplying=false,remoteLastStateAt=0,remoteWinnerAnnounced=false,remoteReconnects=0;
 function deckStorageCopy(cards){return cards.map(c=>{const copy={...c};delete copy.image;return copy})}
-function persistDeckOnly(){deck=deck.filter(c=>c.type!=='Trap');syncDeckLibrary();try{localStorage.setItem('earth_deck',JSON.stringify(deckStorageCopy(deck)));localStorage.setItem('earth_decks',JSON.stringify(savedDecks.map(d=>({...d,cards:deckStorageCopy(d.cards||[])}))));localStorage.setItem('earth_active_deck',activeDeckId)}catch(e){$('deckFeedback').textContent='Cards are in the deck for now, but storage is full. Remove or replace large card photos, then save again.'}refresh()}
+function persistDeckOnly(){
+ deck=deck.filter(c=>c&&c.type!=='Trap');
+ let active=savedDecks.find(d=>d.id===activeDeckId);
+ if(!active){active=savedDecks[0];activeDeckId=active?.id||'';}
+ if(active)active.cards=deck.map(c=>({...c}));
+ try{
+  const decksPayload=JSON.stringify(savedDecks.map(d=>({...d,cards:deckStorageCopy(Array.isArray(d.cards)?d.cards:[])})));
+  const activePayload=JSON.stringify(deckStorageCopy(deck));
+  localStorage.setItem('earth_decks',decksPayload);
+  localStorage.setItem('earth_active_deck',activeDeckId);
+  localStorage.setItem('earth_deck',activePayload);
+  refresh();return true;
+ }catch(e){
+  refresh();const feedback=$('deckFeedback');if(feedback)feedback.textContent='Your changes are still on screen, but this device could not save them. Free up Safari website storage and try Save deck again.';
+  return false;
+ }
+}
 function persist(){collection=collection.filter(c=>c.type!=='Trap');deck=deck.filter(c=>c.type!=='Trap');localStorage.setItem('earth_path',story.path);localStorage.setItem('earth_faction_xp',JSON.stringify(factionXP));localStorage.setItem('earth_collection',JSON.stringify(collection));persistDeckOnly();localStorage.setItem('earth_wins',wins);localStorage.setItem('earth_losses',losses);localStorage.setItem('earth_tour',tour)}
 function page(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='duel')renderDuel();if(id==='world')renderWorld();if(id==='duel'&&duel)setMusicMode('battle');else setMusicMode('menu')}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>page(b.dataset.page));
@@ -275,10 +291,21 @@ function switchDeck(id){syncDeckLibrary();const next=savedDecks.find(d=>d.id===i
 function saveCurrentDeck(){persistDeckOnly();$('deckFeedback').textContent='✓ '+(savedDecks.find(d=>d.id===activeDeckId)?.name||'Deck')+' saved on this device ('+deck.length+' cards).'}
 function renameDeck(){const d=savedDecks.find(x=>x.id===activeDeckId);if(!d)return;const name=prompt('Rename this deck:',d.name);if(name===null)return;if(!name.trim())return alert('Enter a deck name.');d.name=name.trim();persistDeckOnly()}
 function deleteDeck(){if(savedDecks.length<=1)return alert('Keep at least one deck.');const d=savedDecks.find(x=>x.id===activeDeckId);if(!d||!confirm('Delete '+d.name+'? This cannot be undone.'))return;savedDecks=savedDecks.filter(x=>x.id!==activeDeckId);activeDeckId=savedDecks[0].id;deck=(savedDecks[0].cards||[]).map(hydrateDeckCard);persistDeckOnly()}
-function addDeck(i){const index=Number(i),c=Number.isInteger(index)?collection[index]:null;if(!c){$('deckFeedback').textContent='Card not found. Please refresh the Card Library and try again.';return false}if(deck.length>=40){$('deckFeedback').textContent='Your deck is full. Remove a card first.';return false}const copies=deck.filter(x=>x.id===c.id).length;if(copies>=3){$('deckFeedback').textContent='Maximum 3 copies of '+c.name+'.';return false}deck.push({...c});persistDeckOnly();$('deckFeedback').textContent='✓ '+c.name+' added! Deck total: '+deck.length+' cards.';return true}
-function removeDeck(i){deck.splice(i,1);persistDeckOnly()}
-function clearDeck(){deck=[];persistDeckOnly()}
-function starterDeck(){deck=[];starter.forEach(c=>{deck.push({...c,id:c.id});deck.push({...c,id:c.id})});persistDeckOnly()}
+function addDeck(i){
+ const index=Number(i),c=Number.isInteger(index)?collection[index]:null;
+ if(!c){$('deckFeedback').textContent='Card not found. Refresh the Card Library and try again.';return false;}
+ if(c.type==='Trap'){$('deckFeedback').textContent='EARTH decks use Monster and Magic cards only.';return false;}
+ if(deck.length>=40){$('deckFeedback').textContent='Your deck is full. Remove a card first.';return false;}
+ if(!c.id){$('deckFeedback').textContent='This card is missing its saved ID. Open and save the card again, then retry.';return false;}
+ const copies=deck.filter(x=>x.id===c.id).length;
+ if(copies>=3){$('deckFeedback').textContent='Maximum 3 copies of '+c.name+'.';return false;}
+ deck.push({...c});const saved=persistDeckOnly();
+ if(saved)$('deckFeedback').textContent='✓ '+c.name+' added! Deck total: '+deck.length+' / 40.';
+ return true;
+}
+function removeDeck(i){const index=Number(i);if(!Number.isInteger(index)||index<0||index>=deck.length)return;const removed=deck.splice(index,1)[0];const saved=persistDeckOnly();if(saved)$('deckFeedback').textContent='Removed '+removed.name+'. Deck total: '+deck.length+' / 40.';}
+function clearDeck(){if(!deck.length)return;$('deckFeedback').textContent='';deck=[];const saved=persistDeckOnly();if(saved)$('deckFeedback').textContent='Deck cleared. Add cards from your Card Library.';}
+function starterDeck(){deck=[];starter.filter(c=>c.type!=='Trap').forEach(c=>{deck.push({...c,id:c.id});deck.push({...c,id:c.id})});const saved=persistDeckOnly();if(saved)$('deckFeedback').textContent='Starter deck added: '+deck.length+' cards. You can edit it now.';}
 const abilityEffectOptions=[['none','No effect'],['draw','Draw 1 card'],['heal','Restore 500 LP'],['burn','Inflict 500 damage'],['boost','Give a monster +500 ATK'],['destroy','Destroy an opposing monster'],['revive','Revive a Monster'],['drain','Drain 1,000 LP'],['heal2000','Restore 2,000 LP'],['devour','Devour an opposing Monster'],['control','Take control of an opposing Monster'],['powerThief','Steal 1,000 ATK'],['wipe','Destroy all opposing Monsters'],['destroyMagic','Destroy 1 opposing Magic card'],['wipeMagic','Destroy all opposing Magic cards'],['leech','Soul Leech']];
 function effectLabel(effect){return (abilityEffectOptions.find(x=>x[0]===effect)||[effect,effect])[1]}
 function activationLabel(mode){return mode==='manual'?'Manual':mode==='quick'?'Quick Effect':'Automatic'}
@@ -289,7 +316,7 @@ $('abilityCount').addEventListener('change',()=>{const old=readAbilityFields();r
 $('type').addEventListener('change',updateCardTypeEditor);
 ['name','attr','level','race','atk','def','effect','desc','subtype'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='type')updateCardTypeEditor();else preview()}));
 renderAbilityFields();updateCardTypeEditor();
-function readCard(){let type=$('type').value,atk=type==='Monster'?Math.max(0,Math.min(12000,+$('atk').value||0)):0,def=type==='Monster'?Math.max(0,Math.min(12000,+$('def').value||0)):0,abilities=type==='Monster'?readAbilityFields():[];return {id:'custom-'+Date.now(),name:$('name').value.trim()||'Untitled Card',type,subtype:type==='Spell'?$('subtype').value:'',attr:$('attr').value,level:Math.max(1,Math.min(12,+$('level').value||1)),race:$('race').value,atk,def,effect:type==='Monster'?(abilities[0]?.effect||'none'):$('effect').value,abilities,desc:$('desc').value.trim(),image:imageData,icon:'✦'}}
+function readCard(){let type=$('type').value,atk=type==='Monster'?Math.max(0,Math.min(12000,+$('atk').value||0)):0,def=type==='Monster'?Math.max(0,Math.min(12000,+$('def').value||0)):0,abilities=type==='Monster'?readAbilityFields():[];return {id:'custom-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),name:$('name').value.trim()||'Untitled Card',type,subtype:type==='Spell'?$('subtype').value:'',attr:$('attr').value,level:Math.max(1,Math.min(12,+$('level').value||1)),race:$('race').value,atk,def,effect:type==='Monster'?(abilities[0]?.effect||'none'):$('effect').value,abilities,desc:$('desc').value.trim(),image:imageData,icon:'✦'}}
 function validStats(c){return c.type!=='Monster'||(c.atk+c.def<=12000)}
 function preview(){let c=readCard();$('previewCard').outerHTML=cardHTML(c).replace('class="card','id="previewCard" class="card');}
 function clearArtwork(){
