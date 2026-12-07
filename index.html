@@ -69,7 +69,7 @@
 <div class="panel"><h2>EARTH · Classic-era rules</h2><div class="grid"><div>Starting Life Points<br><b>8,000 LP</b></div><div>Deck size<br><b>20–40 cards</b></div><div>Monster stat budget<br><b>ATK + DEF ≤ 12,000</b></div><div>Copies<br><b>Up to 3 per card</b></div></div><p class="hint">EARTH battle rules: one Normal Summon or Normal Set each turn. Level 5–6 requires 1 Tribute; Level 7+ requires 2. Flip Summons and effect-based Special Summons are supported. No Synchro, Xyz, Pendulum, or Link Summoning. Monster ATK + DEF cannot exceed 12,000. Elements: EARTH, WATER, FIRE, WIND, LIGHT, and DARK.</p></div>
 </section>
 <section id="forge" class="page">
-<h2>Card Creator</h2><p class="hint">Use your own gallery artwork. Images are resized and saved on this device; no upload or account is needed.</p>
+<h2>Card Creator</h2><p class="hint">Create new Monsters and Magic, or open a card from your Card Library to edit its details and replace its artwork. Changes stay on this device.</p>
 <div class="grid"><div class="panel">
 <label>Card name</label><input id="name" maxlength="32" placeholder="Name your card" value="Puma">
 <div class="row"><div><label>Card type</label><select id="type"><option value="Monster">Monster</option><option value="Spell">Magic</option></select></div><div><label>Attribute</label><select id="attr"><option>WATER</option><option>FIRE</option><option>EARTH</option><option>WIND</option><option>LIGHT</option><option>DARK</option></select></div></div>
@@ -80,10 +80,10 @@
 <label>Card effect / description</label><textarea id="desc" maxlength="260">When this card is summoned, its power awakens.</textarea>
 <label class="file" for="artFile">Choose artwork from iPhone Photos<input id="artFile" type="file" accept="image/*,.heic,.heif" aria-label="Choose a photo for card artwork"></label><div class="actions"><button type="button" onclick="clearArtwork()">Remove artwork</button></div><p class="hint" id="artHelp">Tap the picker to choose Photo Library or Browse. JPEG, PNG, HEIC/HEIF and other browser-readable image formats are accepted; images are resized and saved on this device only.</p>
 <div id="artPreview" class="art" style="height:130px;margin-top:9px">🌍</div>
-<div class="actions"><button class="primary" onclick="saveCard()">Save to collection</button><button onclick="preview()">Preview card</button></div><p id="forgeMsg" class="hint"></p>
+<div class="actions"><button id="saveCardButton" class="primary" onclick="saveCard()">Save to collection</button><button onclick="preview()">Preview card</button><button id="cancelEditButton" class="hidden" onclick="cancelCardEdit()">Cancel edit</button></div><p id="forgeMsg" class="hint"></p>
 </div><div class="panel"><h2>Card preview</h2><div id="previewCard" class="card"><h3>Puma</h3><div class="art">🌍</div><small>WATER · WARRIOR</small><p>When this card is summoned, its power awakens.</p><div class="stats"><span>ATK 6000</span><span>DEF 6000</span></div></div><p class="hint">Monster cards use the stat budget. Magic cards do not have ATK/DEF.</p></div></div>
 </section>
-<section id="deck" class="page"><h2>Deck Builder</h2><p class="hint">Build between 20 and 40 cards. The standard 3-copy limit is enforced.</p><div class="panel"><div class="row"><div><label for="deckPicker">Your decks</label><select id="deckPicker" onchange="switchDeck(this.value)"></select></div><button onclick="createDeck()">New deck</button><button onclick="renameDeck()">Rename</button><button onclick="deleteDeck()">Delete deck</button></div><div class="row"><div><b id="deckStatus">0 / 40 cards</b><p id="deckAdvice" class="hint">Add cards from your collection below.</p></div><button onclick="starterDeck()">Build starter deck</button><button onclick="clearDeck()">Clear deck</button></div><div id="deckList" class="cardgrid"></div></div><h2>Collection</h2><div id="collection" class="cardgrid"></div></section>
+<section id="deck" class="page"><h2>Deck Builder</h2><p class="hint">Build between 20 and 40 cards. The standard 3-copy limit is enforced.</p><div class="panel"><div class="row"><div><label for="deckPicker">Your decks</label><select id="deckPicker" onchange="switchDeck(this.value)"></select></div><button onclick="createDeck()">New deck</button><button onclick="renameDeck()">Rename</button><button onclick="deleteDeck()">Delete deck</button></div><div class="row"><div><b id="deckStatus">0 / 40 cards</b><p id="deckAdvice" class="hint">Add cards from your collection below.</p></div><button onclick="starterDeck()">Build starter deck</button><button onclick="clearDeck()">Clear deck</button></div><div id="deckList" class="cardgrid"></div></div><h2>Card Library</h2><p class="hint">Edit a card, replace its photo, or delete a creation. Deleting a card also removes its copies from saved decks on this device.</p><div id="collection" class="cardgrid"></div></section>
 <section id="duel" class="page"><div class="duel-heading"><div><span class="badge">EARTH BATTLEFIELD</span><h2>Duel Arena</h2><p class="hint">Choose a card, summon your Monsters, activate Magic, and challenge an AI that evaluates battle targets.</p></div><button class="primary" onclick="startDuel()">New duel</button></div>
 <div class="panel duel-setup"><div class="row"><div><label>Battle mode</label><select id="battleMode"><option value="ai">Offline AI (recommended)</option><option value="local">Same-device 2-player</option></select></div><div><label>AI opponent</label><select id="opponent"><option value="rookie">Rookie Duelist</option><option value="tactician">Tactician</option><option value="champion">Champion</option></select></div><div><label>Starting path</label><select id="duelPath"><option>Hero</option><option>Villain</option></select></div></div></div>
 <div class="battle-status"><span class="badge" id="turnInfo">Waiting for duel</span><span class="badge" id="phaseInfo">Main Phase 1</span></div>
@@ -133,14 +133,14 @@ function syncDeckLibrary(){let active=savedDecks.find(d=>d.id===activeDeckId)||s
 collection=collection.filter(c=>c.type!=='Trap');
 let wins=+(localStorage.getItem('earth_wins')||0),losses=+(localStorage.getItem('earth_losses')||0),story={path:localStorage.getItem('earth_path')||'',stage:0},tour=+(localStorage.getItem('earth_tour')||0);
 let factionXP=(()=>{try{return JSON.parse(localStorage.getItem('earth_faction_xp')||'{\"Hero\":0,\"Villain\":0}')||{Hero:0,Villain:0}}catch(e){return {Hero:0,Villain:0}}})(),currentMission=null;
-let imageData='',duel=null,selected=-1,nextMode='';
+let imageData='',editingCardId=null,duel=null,selected=-1,nextMode='';
 let remoteSocket=null,remoteSeat=0,remoteCode='',remoteToken='',remoteBase='',remotePeerDeck=null,remoteApplying=false,remoteLastStateAt=0,remoteWinnerAnnounced=false,remoteReconnects=0;
 function persist(){collection=collection.filter(c=>c.type!=='Trap');deck=deck.filter(c=>c.type!=='Trap');localStorage.setItem('earth_path',story.path);localStorage.setItem('earth_faction_xp',JSON.stringify(factionXP));localStorage.setItem('earth_collection',JSON.stringify(collection));syncDeckLibrary();localStorage.setItem('earth_deck',JSON.stringify(deck));localStorage.setItem('earth_decks',JSON.stringify(savedDecks));localStorage.setItem('earth_active_deck',activeDeckId);localStorage.setItem('earth_wins',wins);localStorage.setItem('earth_losses',losses);localStorage.setItem('earth_tour',tour);refresh()}
 function page(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='duel')renderDuel();if(id==='world')renderWorld()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>page(b.dataset.page));
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function cardHTML(c,button=''){let art=c.image?`<img src="${c.image}" alt="">`:(c.icon||'✦');return `<div class="card ${c.type.toLowerCase()}"><h3>${esc(c.name)}</h3><div class="art">${art}</div><small>${esc(c.attr||'EARTH')} · ${c.type==='Spell'?'Magic':esc(c.type)} ${c.type==='Monster'?'· Lv '+c.level:''}</small><p>${esc(c.desc||'')}</p>${c.type==='Monster'?`<div class="stats"><span>ATK ${c.atk}</span><span>DEF ${c.def}</span></div>`:''}${button}</div>`}
-function refresh(){ $('countCards').textContent=collection.length;$('countDeck').textContent=deck.length+' / 40';$('record').textContent=wins+' W – '+losses+' L';$('deckStatus').textContent=deck.length+' / 40 cards';$('deckAdvice').textContent=deck.length<20?'Add '+(20-deck.length)+' more cards to make a legal deck.':deck.length>40?'Remove '+(deck.length-40)+' cards.':'Your deck is legal.';const picker=$('deckPicker');if(picker){picker.innerHTML=savedDecks.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join('');picker.value=activeDeckId;} $('deckList').innerHTML=deck.map((c,i)=>cardHTML(c,'<button onclick="removeDeck('+i+')">Remove from deck</button>')).join('');$('collection').innerHTML=collection.map((c,i)=>cardHTML(c,'<button onclick="addDeck('+i+')">Add to active deck</button>')).join('');$('tourStage').textContent=tour+' / 4';$('tourRecord').textContent=tour+' wins'}
+function refresh(){ $('countCards').textContent=collection.length;$('countDeck').textContent=deck.length+' / 40';$('record').textContent=wins+' W – '+losses+' L';$('deckStatus').textContent=deck.length+' / 40 cards';$('deckAdvice').textContent=deck.length<20?'Add '+(20-deck.length)+' more cards to make a legal deck.':deck.length>40?'Remove '+(deck.length-40)+' cards.':'Your deck is legal.';const picker=$('deckPicker');if(picker){picker.innerHTML=savedDecks.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join('');picker.value=activeDeckId;} $('deckList').innerHTML=deck.map((c,i)=>cardHTML(c,'<button onclick="removeDeck('+i+')">Remove from deck</button>')).join('');$('collection').innerHTML=collection.map((c,i)=>cardHTML(c,'<button onclick="addDeck('+i+')">Add to active deck</button><button onclick="editCard('+i+')">Edit card</button><button onclick="deleteCard('+i+')">Delete card</button>')).join('');$('tourStage').textContent=tour+' / 4';$('tourRecord').textContent=tour+' wins'}
 function createDeck(){syncDeckLibrary();const name=prompt('Name your new deck:','New Deck');if(name===null)return;const clean=name.trim();if(!clean)return alert('Enter a deck name.');const d={id:'deck-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:clean,cards:[]};savedDecks.push(d);activeDeckId=d.id;deck=[];persist()}
 function switchDeck(id){syncDeckLibrary();const next=savedDecks.find(d=>d.id===id);if(!next)return;activeDeckId=next.id;deck=(next.cards||[]).map(c=>({...c}));persist()}
 function renameDeck(){const d=savedDecks.find(x=>x.id===activeDeckId);if(!d)return;const name=prompt('Rename this deck:',d.name);if(name===null)return;if(!name.trim())return alert('Enter a deck name.');d.name=name.trim();persist()}
@@ -193,7 +193,38 @@ async function handleArtworkFile(file){
 }
 $('artFile').addEventListener('change',e=>{const input=e.currentTarget,file=input.files&&input.files[0];if(file)handleArtworkFile(file);input.value=''});
 $('artFile').addEventListener('cancel',()=>{$('forgeMsg').textContent='No photo selected. Your card artwork has not changed.'});
-function saveCard(){let c=readCard();if(!c.name.trim())return alert('Enter a card name.');if(!validStats(c))return alert('ATK + DEF cannot exceed 12,000.');if(collection.some(x=>x.name.toLowerCase()===c.name.toLowerCase()))return alert('Choose a unique card name.');collection.push(c);try{persist();$('forgeMsg').textContent=c.name+' saved on this device with its artwork.';preview()}catch(err){collection.pop();$('forgeMsg').textContent='Could not save this card: device storage is full. Try a smaller image or remove unused cards.';alert($('forgeMsg').textContent)}}
+function saveCard(){
+ let c=readCard();if(!c.name.trim())return alert('Enter a card name.');
+ if(!validStats(c))return alert('ATK + DEF cannot exceed 12,000.');
+ if(collection.some(x=>x.id!==editingCardId&&x.name.toLowerCase()===c.name.toLowerCase()))return alert('Choose a unique card name.');
+ const index=editingCardId?collection.findIndex(x=>x.id===editingCardId):-1;
+ if(editingCardId&&index<0){editingCardId=null;return alert('That card is no longer in your library.');}
+ const previous=index>=0?collection[index]:null;if(previous)c.id=previous.id;
+ if(index>=0)collection[index]=c;else collection.push(c);
+ try{persist();$('forgeMsg').textContent=c.name+(previous?' updated.':' saved to your Card Library.');cancelCardEdit(false);preview();}
+ catch(err){if(previous)collection[index]=previous;else collection.pop();$('forgeMsg').textContent='Could not save this card: device storage may be full. Try a smaller image.';alert($('forgeMsg').textContent);}
+}
+function editCard(index){
+ const c=collection[index];if(!c)return;editingCardId=c.id;imageData=c.image||'';
+ $('name').value=c.name||'';$('type').value=c.type||'Monster';$('attr').value=c.attr||'EARTH';
+ $('level').value=c.level||1;$('race').value=c.race||'Warrior';$('atk').value=c.atk||0;$('def').value=c.def||0;
+ $('subtype').value=c.subtype||'Normal';$('effect').value=c.effect||'none';$('desc').value=c.desc||'';
+ $('artPreview').innerHTML=imageData?'<img src="'+imageData+'" alt="Current card artwork">':'🌍';
+ $('saveCardButton').textContent='Save card changes';$('cancelEditButton').classList.remove('hidden');
+ $('forgeMsg').textContent='Editing '+c.name+'. Existing artwork is kept unless you replace or remove it.';
+ preview();page('forge');window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelCardEdit(showMessage=true){
+ editingCardId=null;$('saveCardButton').textContent='Save to collection';$('cancelEditButton').classList.add('hidden');
+ if(showMessage){$('forgeMsg').textContent='Edit cancelled. Your saved card was not changed.';imageData='';$('artPreview').textContent='🌍';}
+}
+function deleteCard(index){
+ const c=collection[index];if(!c)return;
+ if(!confirm('Delete "'+c.name+'" from your Card Library and remove its copies from all saved decks?'))return;
+ collection.splice(index,1);deck=deck.filter(x=>x.id!==c.id);
+ savedDecks.forEach(d=>{d.cards=(d.cards||[]).filter(x=>x.id!==c.id);});
+ if(editingCardId===c.id)cancelCardEdit();persist();
+}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function log(s){if(!duel)return;duel.log.unshift(s);$('log').innerHTML=duel.log.slice(0,35).map(esc).join('<br>')}
 // Offline sound cues synthesized locally; no downloaded audio or network access.
