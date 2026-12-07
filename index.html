@@ -123,9 +123,12 @@ const starter=[
 ];
 let collection=JSON.parse(localStorage.getItem('earth_collection')||'null')||starter.map(c=>({...c}));
 let deck=(JSON.parse(localStorage.getItem('earth_deck')||'null')||starter.flatMap(c=>[{...c},{...c}])).filter(c=>c.type!=='Trap');
-let savedDecks=(()=>{try{return JSON.parse(localStorage.getItem('earth_decks')||'null')}catch(e){return null}})()||[{id:'deck-'+Date.now(),name:'My Deck',cards:deck.map(c=>({...c}))}];
+let savedDecks=(()=>{try{return JSON.parse(localStorage.getItem('earth_decks')||'null')}catch(e){return null}})();
+if(!Array.isArray(savedDecks)||!savedDecks.length)savedDecks=[{id:'deck-'+Date.now(),name:'My Deck',cards:deck.map(c=>({...c}))}];
 let activeDeckId=localStorage.getItem('earth_active_deck')||savedDecks[0].id;
 if(!savedDecks.some(d=>d.id===activeDeckId))activeDeckId=savedDecks[0].id;
+const initialActiveDeck=savedDecks.find(d=>d.id===activeDeckId);
+if(initialActiveDeck&&Array.isArray(initialActiveDeck.cards))deck=initialActiveDeck.cards.map(c=>({...c})).filter(c=>c.type!=='Trap');
 function syncDeckLibrary(){let active=savedDecks.find(d=>d.id===activeDeckId)||savedDecks[0];if(active){activeDeckId=active.id;active.cards=deck.map(c=>({...c}));}}
 collection=collection.filter(c=>c.type!=='Trap');
 let wins=+(localStorage.getItem('earth_wins')||0),losses=+(localStorage.getItem('earth_losses')||0),story={path:localStorage.getItem('earth_path')||'',stage:0},tour=+(localStorage.getItem('earth_tour')||0);
@@ -345,9 +348,9 @@ function chooseAITarget(attacker, defenders){
   let score;
   if(target.set){
    // The AI does not inspect the hidden card's stats; it treats a Set card as an uncertain defense.
-   score=attacker.atk>=1800?18:-18;
+   score=180;
   }else if(target.pos==='DEF'){
-   score=attacker.atk>target.def?85+Math.min(40,(attacker.atk-target.def)/100):-12;
+   score=170+Math.min(40,(attacker.atk-target.def)/100);
   }else{
    let diff=attacker.atk-target.atk;
    score=diff>0?100+Math.min(60,diff/100):diff===0?-28:-110-Math.min(60,Math.abs(diff)/100);
