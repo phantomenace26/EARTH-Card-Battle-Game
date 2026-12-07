@@ -52,6 +52,9 @@
 #duel .control-panel button{min-height:43px}
 @media(max-width:700px){.room-layout{grid-template-columns:1fr}.room-hero{padding:18px}.room-emblem{width:58px;height:58px;flex-basis:58px;font-size:29px}.room-card>p{min-height:0}#duel .battle-side{padding:9px}#duel .zones{gap:4px;padding:5px}#duel .slot{min-height:76px;padding:3px;font-size:9px}#duel .magic-zones .slot{min-height:42px}#duel .hand-panel .card{min-height:190px}}
 
+
+/* Simple tap-to-select Tribute picker */
+#tributeModal{position:fixed;inset:0;z-index:30;background:#050810eF;display:grid;place-items:center;padding:16px}#tributeModal.hidden{display:none!important}.tribute-dialog{width:min(100%,460px);max-height:85vh;overflow:auto;padding:20px;border:1px solid var(--gold);border-radius:18px;background:linear-gradient(145deg,#263449,#151b29);box-shadow:0 22px 70px #000b}.tribute-dialog h2{margin:10px 0}.tribute-choices{display:grid;gap:9px;margin:16px 0}.tribute-choice{display:flex;flex-direction:column;gap:5px;text-align:left;padding:13px;border:1px solid #65718a;background:#182334;border-radius:11px}.tribute-choice span{font-size:12px;color:var(--muted)}.tribute-choice.chosen{border:2px solid var(--gold);background:#4a3c27;box-shadow:0 0 14px #e9bd6244}.tribute-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tribute-footer span{flex:1;color:var(--gold);font-weight:800;font-size:13px}.tribute-footer button{min-width:85px}
 </style>
 </head>
 <body>
@@ -182,8 +185,8 @@ $('artFile').addEventListener('cancel',()=>{$('forgeMsg').textContent='No photo 
 function saveCard(){let c=readCard();if(!c.name.trim())return alert('Enter a card name.');if(!validStats(c))return alert('ATK + DEF cannot exceed 12,000.');if(collection.some(x=>x.name.toLowerCase()===c.name.toLowerCase()))return alert('Choose a unique card name.');collection.push(c);try{persist();$('forgeMsg').textContent=c.name+' saved on this device with its artwork.';preview()}catch(err){collection.pop();$('forgeMsg').textContent='Could not save this card: device storage is full. Try a smaller image or remove unused cards.';alert($('forgeMsg').textContent)}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function log(s){if(!duel)return;duel.log.unshift(s);$('log').innerHTML=duel.log.slice(0,35).map(esc).join('<br>')}
-// Original offline sound cues synthesized locally; no downloaded audio or network access.
-let audioCtx=null;function sfx(kind){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime,notes={summon:[440,660],tribute:[220,330,660],spell:[660,880],flip:[330,550],special:[330,660,990],attack:[180,120]}[kind]||[440];notes.forEach((hz,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,now+i*.09);g.gain.setValueAtTime(.0001,now+i*.09);g.gain.exponentialRampToValueAtTime(.11,now+i*.09+.015);g.gain.exponentialRampToValueAtTime(.0001,now+i*.09+.16);o.connect(g);g.connect(audioCtx.destination);o.start(now+i*.09);o.stop(now+i*.09+.18)})}catch(e){/* Audio is optional; duel remains playable if unavailable. */}}
+// Offline sound cues synthesized locally; no downloaded audio or network access.
+let audioCtx=null;function sfx(kind){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime,notes={summon:[440,660],tribute:[220,330,660],spell:[660,880],flip:[330,550],special:[330,660,990],attack:[180,120],aiDone:[523,659,784,1047],yourTurn:[784,988,1175]}[kind]||[440],turnCue=kind==='aiDone'||kind==='yourTurn',step=turnCue?0.13:0.09;notes.forEach((hz,i)=>{const t=now+i*step,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=turnCue?'triangle':'sine';o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(turnCue?.14:.11,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.22)})}catch(e){/* Audio is optional; duel remains playable if unavailable. */}}
 function startDuel(){if($('battleMode')&&$('battleMode').value==='local'&&!nextMode)return startLocalDuel();if(deck.length<20||deck.length>40)return alert('Build a deck containing 20–40 cards first.');if(deck.some(c=>!validStats(c)))return alert('Your deck contains an invalid monster stat total.');let aiDeck=starter.flatMap(c=>[{...c},{...c},{...c}]);duel={mode:nextMode||'ai',path:story.path,pLP:8000,aLP:8000,pDeck:shuffle(deck.map(c=>({...c}))),aDeck:shuffle(aiDeck),pHand:[],aHand:[],pMon:[],aMon:[],pBack:[],aBack:[],pGY:[],aGY:[],turn:1,side:'player',phase:'Draw Phase',normal:false,selected:-1,selectedTarget:null,log:[],over:false,ai:$('opponent').value};nextMode='';for(let i=0;i<5;i++){duel.pHand.push(duel.pDeck.pop());duel.aHand.push(duel.aDeck.pop())}log('Duel begins. Both players start at 8,000 LP.');page('duel');renderDuel()}
 function validBattleDeck(){if(deck.length<20||deck.length>40)return alert('Build a deck containing 20–40 cards first.'),false;if(deck.some(c=>!validStats(c)))return alert('Your deck contains an invalid monster stat total.'),false;return true;}
 function startLocalDuel(){if(!validBattleDeck())return;let pCards=shuffle(deck.map(c=>({...c}))),aCards=shuffle(deck.map(c=>({...c})));duel={mode:'local',localPlayer:1,pLP:8000,aLP:8000,pDeck:pCards,aDeck:aCards,pHand:[],aHand:[],pMon:[],aMon:[],pBack:[],aBack:[],pGY:[],aGY:[],turn:1,side:'player',phase:'Draw Phase',normal:false,selected:-1,selectedTarget:null,log:[],over:false,ai:'local'};for(let i=0;i<5;i++){duel.pHand.push(duel.pDeck.pop());duel.aHand.push(duel.aDeck.pop())}nextMode='';log('Local battle begins. Each player uses a shuffled copy of your active deck. Player 1 starts.');$('playerName').textContent='PLAYER 1';$('aiName').textContent='PLAYER 2';$('handoff').classList.remove('show');page('duel');renderDuel();}
@@ -209,23 +212,33 @@ function copyInviteLink(){if(!remoteCode)return;const link=location.origin+locat
 function startRemoteDuel(){if(remoteSeat!==1||!remotePeerDeck)return alert('Only the room host can start after the other player has joined and shared a deck.');if(!validBattleDeck())return;if(remotePeerDeck.length<20||remotePeerDeck.length>40)return alert('The other player’s deck must contain 20–40 cards. Ask them to rebuild their deck and rejoin.');remoteWinnerAnnounced=false;remoteLastStateAt=0;$('startRemote').disabled=true;duel={mode:'remote',localSeat:1,pLP:8000,aLP:8000,pDeck:shuffle(deck.map(c=>({...c}))),aDeck:shuffle(remotePeerDeck.map(c=>({...c}))),pHand:[],aHand:[],pMon:[],aMon:[],pBack:[],aBack:[],pGY:[],aGY:[],turn:1,side:'player',phase:'Draw Phase',normal:false,selected:-1,selectedTarget:null,log:[],over:false,ai:'remote'};for(let i=0;i<5;i++){duel.pHand.push(duel.pDeck.pop());duel.aHand.push(duel.aDeck.pop());}log('Private EARTH battle begins. Both players start at 8,000 LP.');$('playerName').textContent='YOU · PLAYER 1';$('aiName').textContent='PLAYER 2';page('duel');renderDuel();remoteSendState(1);roomStatus('Battle started. You take the first turn.');}
 function draw(){if(!duel||duel.over||duel.side!=='player')return;if(!duel.pDeck.length){finish(false,'You ran out of cards.');return}duel.pHand.push(duel.pDeck.pop());log('You draw a card.');if(checkEnd())return;duel.phase='Main Phase 1';renderDuel()}
 function selectedCard(){return duel&&duel.pHand[duel.selected]}
+let tributePending=null,tributeChosen=[];
 function tributeSelection(field,needed){
- if(needed===0)return [];
- if(field.length<needed)return null;
- let choices=field.map((m,i)=>(i+1)+': '+m.name+' (Lv '+m.level+')').join('\\n');
- let answer=prompt('Choose '+needed+' monster(s) to Tribute by entering zone numbers separated by commas:\\n'+choices);
- if(answer===null)return null;
- let indexes=[...new Set(answer.split(',').map(x=>parseInt(x.trim(),10)-1))].sort((a,b)=>b-a);
- if(indexes.length!==needed||indexes.some(i=>i<0||i>=field.length)){alert('Invalid Tribute selection.');return null;}
- return indexes;
+ if(needed===0)return Promise.resolve([]);
+ if(field.length<needed){alert('You need '+needed+' available Monster(s) to Tribute.');return Promise.resolve(null);}
+ return new Promise(resolve=>{
+  tributePending=resolve;tributeChosen=[];let modal=document.getElementById('tributeModal');
+  modal.innerHTML='<div class="tribute-dialog"><div class="badge">SUMMON REQUIREMENT</div><h2>Choose Tributes</h2><p class="hint">Tap '+needed+' monster'+(needed===1?'':'s')+' you want to Tribute.</p><div id="tributeChoices" class="tribute-choices"></div><div class="tribute-footer"><span id="tributeCount">0 / '+needed+' selected</span><button onclick="cancelTributes()">Cancel</button><button class="primary" id="confirmTributes" onclick="confirmTributes()" disabled>Confirm</button></div></div>';
+  modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
+  modal.querySelector('#tributeChoices').innerHTML=field.map((m,i)=>'<button type="button" class="tribute-choice" data-index="'+i+'" onclick="toggleTribute('+i+','+needed+')"><b>'+esc(m.name)+'</b><span>Level '+(m.level||1)+' · '+(m.atk||0)+' ATK / '+(m.def||0)+' DEF</span></button>').join('');
+  window.tributeNeeded=needed;
+ });
 }
-function normalSummon(){
+function toggleTribute(index,needed){
+ if(tributeChosen.includes(index))tributeChosen=tributeChosen.filter(i=>i!==index);else if(tributeChosen.length<needed)tributeChosen.push(index);
+ document.querySelectorAll('.tribute-choice').forEach(el=>el.classList.toggle('chosen',tributeChosen.includes(+el.dataset.index)));
+ const count=document.getElementById('tributeCount');if(count)count.textContent=tributeChosen.length+' / '+needed+' selected';
+ const confirm=document.getElementById('confirmTributes');if(confirm)confirm.disabled=tributeChosen.length!==needed;
+}
+function confirmTributes(){if(!tributePending||tributeChosen.length!==window.tributeNeeded)return;const resolve=tributePending;tributePending=null;document.getElementById('tributeModal').classList.add('hidden');document.getElementById('tributeModal').setAttribute('aria-hidden','true');resolve([...tributeChosen].sort((a,b)=>b-a));}
+function cancelTributes(){if(!tributePending)return;const resolve=tributePending;tributePending=null;document.getElementById('tributeModal').classList.add('hidden');document.getElementById('tributeModal').setAttribute('aria-hidden','true');resolve(null);}
+async function normalSummon(){
  if(!duel||duel.side!=='player'||duel.over)return;
  let c=selectedCard();if(!c)return alert('Select a card in your hand.');
  if(c.type!=='Monster')return alert('Only Monster cards can be Normal Summoned.');
  if(duel.normal)return alert('You already used your one Normal Summon or Normal Set this turn.');
  if(duel.pMon.length>=5)return alert('All five Monster Zones are occupied.');
- let need=c.level>=7?2:c.level>=5?1:0, indexes=tributeSelection(duel.pMon,need);
+ let need=c.level>=7?2:c.level>=5?1:0, indexes=await tributeSelection(duel.pMon,need);
  if(indexes===null)return;
  indexes.forEach(i=>{let t=duel.pMon.splice(i,1)[0];duel.pGY.push(t);log(t.name+' is Tributed and sent to the Graveyard.');});
  duel.pMon.push({...c,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});
@@ -251,13 +264,13 @@ function activateSpell(){
  }
  renderDuel();
 }
-function setCard(){
+async function setCard(){
  if(!duel||duel.side!=='player'||duel.over)return;
  let c=selectedCard();if(!c)return alert('Select a card.');
  if(c.type==='Monster'){
    if(duel.pMon.length>=5)return alert('Monster Zones full.');
    if(duel.normal)return alert('You already used your one Normal Summon or Normal Set this turn.');
-   let need=c.level>=7?2:c.level>=5?1:0,indexes=tributeSelection(duel.pMon,need);if(indexes===null)return;
+   let need=c.level>=7?2:c.level>=5?1:0,indexes=await tributeSelection(duel.pMon,need);if(indexes===null)return;
    indexes.forEach(i=>{let t=duel.pMon.splice(i,1)[0];duel.pGY.push(t);log(t.name+' is Tributed and sent to the Graveyard.');});
    duel.pMon.push({...c,pos:'DEF',set:true,setTurn:duel.turn,attacked:false});duel.normal=true;if(need)sfx('tribute');
    log((need?'Tribute Set ':'Set ')+c.name+' face-down in Defense Position.');
@@ -333,7 +346,7 @@ function aiTurn(){
   }else{duel.pLP-=m.atk;log('AI attacks directly for '+m.atk+'.');}
   if(checkEnd())return;
  }
- duel.side='player';duel.normal=false;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>m.attacked=false);duel.phase='Draw Phase';log('Your turn begins.');renderDuel();
+ duel.side='player';duel.normal=false;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>m.attacked=false);duel.phase='Draw Phase';log('AI finished its turn. Your turn begins.');renderDuel();sfx('aiDone');
 }
 function checkEnd(){if(duel.mode==='local'&&duel.pDeck.length===0){finish(false,'Player '+duel.localPlayer+' has no cards remaining.');return true}if(duel.mode==='local'&&duel.aDeck.length===0){finish(true,'Player '+(duel.localPlayer===1?2:1)+' has no cards remaining.');return true}if(duel.pDeck.length===0){finish(false,'Your Deck has no cards remaining.');return true}if(duel.aDeck.length===0){finish(true,'The AI Deck has no cards remaining.');return true}if(duel.pLP<=0){finish(false,'Your Life Points reached zero.');return true}if(duel.aLP<=0){finish(true,'The AI’s Life Points reached zero.');return true}return false}
 function finish(win,msg){duel.over=true;if(duel.mode==='remote'){duel.winnerSeat=win?remoteSeat:(remoteSeat===1?2:1);log((win?'VICTORY! ':'DEFEAT. ')+msg);remoteSendState(duel.winnerSeat);renderDuel();if(!remoteWinnerAnnounced){remoteWinnerAnnounced=true;alert((win?'You won! ':'You lost. ')+msg);}return;}if(win){wins++;if(duel.mode==='tournament'){tour=Math.min(4,tour+1);$('tourMsg').textContent=tour===4?'EARTH CHAMPION! You won the tournament.':'Round cleared. Enter the next round.'}if(duel.mode==='story'){story.stage++;$('storyText').textContent=story.path+' campaign · '+story.stage+' story duel(s) won. Continue your journey.'}if(duel.mode==='mission'&&currentMission){factionXP[currentMission.path]=(factionXP[currentMission.path]||0)+currentMission.xp;$('missionMsg').textContent='Mission complete: '+currentMission.name+' awarded '+currentMission.xp+' '+currentMission.path+' reputation XP.';currentMission=null;renderWorld();}}else losses++;log((win?'VICTORY! ':'DEFEAT. ')+msg);persist();renderDuel();if(duel.mode==='local'){let winner=win?duel.localPlayer:(duel.localPlayer===1?2:1);alert('Player '+winner+' wins! '+msg)}else alert((win?'You won! ':'You lost. ')+msg)}
@@ -352,4 +365,5 @@ function tournamentDuel(){if(tour>=4){tour=0;persist()}$('opponent').value=['roo
 function init(){refresh();$('playerName').textContent='YOU';renderWorld();}
 init();
 const roomParams=new URLSearchParams(location.search),roomFromLink=roomParams.get('earthRoom'),serviceFromLink=roomParams.get('earthService');if(serviceFromLink)$('roomService').value=serviceFromLink;if(roomFromLink){$('inviteCode').value=roomFromLink.toUpperCase();page('play');roomStatus('Invitation code loaded. Check your deck, then tap Join room.');}try{const savedRoom=JSON.parse(sessionStorage.getItem('earth_room_session')||'null');if(savedRoom&&savedRoom.base&&savedRoom.code&&savedRoom.token&&savedRoom.seat){remoteBase=savedRoom.base;remoteCode=savedRoom.code;remoteToken=savedRoom.token;remoteSeat=savedRoom.seat;$('roomService').value=remoteBase;$('inviteCode').value=remoteCode;page('play');roomStatus('Reconnecting to your last private room…');connectPrivateSocket(remoteBase,remoteCode,remoteToken).then(()=>roomStatus('Reconnected to private room '+remoteCode+'.')).catch(err=>roomStatus(err.message));}}catch(e){}
-</script></body></html>
+</script><div id="tributeModal" class="hidden" aria-hidden="true"></div>
+</body></html>
