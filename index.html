@@ -476,6 +476,13 @@ function flipSummon(){
  m.set=false;m.pos='ATK';m.flippedTurn=duel.turn;sfx('flip');log('You Flip Summon '+m.name+'.');resolveMonsterAbilities(m,'player','auto');renderDuel();
 }
 function changePosition(){if(!duel||duel.side!=='player'||duel.over)return;let m=duel.pMon.find(x=>x.selected);if(!m)return alert('Select a monster on your field by tapping its zone.');if(m.summonedTurn===duel.turn||m.setTurn===duel.turn)return alert('A monster cannot manually change its battle position the turn it was Summoned or Set.');if(m.attacked)return alert('A monster that attacked this turn cannot change position.');if(m.flippedTurn===duel.turn)return alert('A monster that was Flip Summoned this turn cannot change position.');if(m.changedPositionTurn===duel.turn)return alert('A monster can manually change its battle position only once per turn.');m.pos=m.pos==='ATK'?'DEF':'ATK';m.changedPositionTurn=duel.turn;log(m.name+' changes to '+m.pos+' position.');renderDuel()}
+function chooseEffectTarget(list,label,side){
+ if(!list.length)return -1;
+ if(side!=='player')return 0;
+ const menu=list.map((x,i)=>(i+1)+': '+(x.name||'Unknown Monster')).join('\\n');
+ const n=+(prompt('Choose '+label+':\\n'+menu)||0)-1;
+ return Number.isInteger(n)&&n>=0&&n<list.length?n:-1;
+}
 function resolveEffect(c,side){
  let you=side==='player',hand=duel[you?'pHand':'aHand'],deckNow=duel[you?'pDeck':'aDeck'],field=duel[you?'pMon':'aMon'],enemy=duel[you?'aMon':'pMon'],gy=duel[you?'pGY':'aGY'],enemyGY=duel[you?'aGY':'pGY'],lpKey=you?'pLP':'aLP',enemyLP=you?'aLP':'pLP';
  if(c.effect==='leech'){log(c.name+' creates a Soul Leech: the opponent loses 500 LP at the start of each of their turns while it remains on the field.');}
@@ -484,13 +491,13 @@ function resolveEffect(c,side){
  else if(c.effect==='heal2000'){duel[lpKey]=Math.min(8000,duel[lpKey]+2000);log(c.name+' restores up to 2,000 LP.')}
  else if(c.effect==='burn'){duel[enemyLP]-=500;log(c.name+' inflicts 500 damage.')}
  else if(c.effect==='drain'){duel[enemyLP]-=1000;log(c.name+' drains 1,000 LP from the opponent.')}
- else if(c.effect==='destroy'||c.effect==='destroyAttacker'){if(enemy.length){let x=enemy.shift();enemyGY.push(x);log(c.name+' destroys '+x.name+'.')}else log('There is no opposing Monster to destroy.')}
- else if(c.effect==='devour'){if(enemy.length){let x=enemy.shift(),damage=Math.floor((x.atk||0)/2);enemyGY.push(x);duel[enemyLP]-=damage;log(c.name+' devours '+x.name+' and deals '+damage+' damage (half its ATK).')}else log('Devour has no opposing Monster to target.')}
- else if(c.effect==='control'){if(enemy.length&&field.length<5){let x=enemy.shift();x.controlledBy=you?'player':'ai';field.push(x);log(c.name+' takes control of '+x.name+'.')}else log('Control failed: no target or no open Monster Zone.')}
- else if(c.effect==='powerThief'){if(enemy.length&&field.length){let target=enemy[0],ally=field[field.length-1],amount=Math.min(1000,target.atk||0);target.atk=Math.max(0,(target.atk||0)-amount);ally.atk=(ally.atk||0)+amount;log(c.name+' steals '+amount+' ATK from '+target.name+' and gives it to '+ally.name+'.')}else log('Power Thief needs an opposing Monster and one of your own.')}
+ else if(c.effect==='destroy'||c.effect==='destroyAttacker'){if(enemy.length){let i=chooseEffectTarget(enemy,'an opposing Monster to destroy',side);if(i>=0){let x=enemy.splice(i,1)[0];enemyGY.push(x);log(c.name+' destroys '+x.name+'.')}}else log('There is no opposing Monster to destroy.')}
+ else if(c.effect==='devour'){if(enemy.length){let i=chooseEffectTarget(enemy,'an opposing Monster to devour',side);if(i>=0){let x=enemy.splice(i,1)[0],damage=Math.floor((x.atk||0)/2);enemyGY.push(x);duel[enemyLP]-=damage;log(c.name+' devours '+x.name+' and deals '+damage+' damage (half its ATK).')}}else log('Devour has no opposing Monster to target.')}
+ else if(c.effect==='control'){if(enemy.length&&field.length<5){let i=chooseEffectTarget(enemy,'an opposing Monster to take control of',side);if(i>=0){let x=enemy.splice(i,1)[0];x.controlledBy=you?'player':'ai';field.push(x);log(c.name+' takes control of '+x.name+'.')}}else log('Control failed: no target or no open Monster Zone.')}
+ else if(c.effect==='powerThief'){if(enemy.length&&field.length){let ti=chooseEffectTarget(enemy,'an opposing Monster to steal ATK from',side),ai=chooseEffectTarget(field,'one of your Monsters to receive the ATK',side);if(ti>=0&&ai>=0){let target=enemy[ti],ally=field[ai],amount=Math.min(1000,target.atk||0);target.atk=Math.max(0,(target.atk||0)-amount);ally.atk=(ally.atk||0)+amount;log(c.name+' steals '+amount+' ATK from '+target.name+' and gives it to '+ally.name+'.')}}else log('Power Thief needs an opposing Monster and one of your own.')}
  else if(c.effect==='wipe'){if(enemy.length){let count=enemy.length;enemyGY.push(...enemy.splice(0));log(c.name+' destroys all '+count+' opposing Monsters.')}else log('There are no opposing Monsters to destroy.')}
- else if(c.effect==='boost'){let m=field[field.length-1];if(m){m.atk=(m.atk||0)+500;m.boosted=true;log(c.name+' gives '+m.name+' 500 ATK.')}else log('No Monster is available to receive the boost.')}
- else if(c.effect==='revive'){if(gy.length&&field.length<5){let x=gy.pop();field.push({...x,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});sfx('special');log(c.name+' Special Summons '+x.name+' from the Graveyard.')}else log('No valid Monster is available to revive.')}
+ else if(c.effect==='boost'){let i=chooseEffectTarget(field,'one of your Monsters to boost',side),m=i>=0?field[i]:null;if(m){m.atk=(m.atk||0)+500;m.boosted=true;log(c.name+' gives '+m.name+' 500 ATK.')}else if(!field.length)log('No Monster is available to receive the boost.')}
+ else if(c.effect==='revive'){let candidates=gy.filter(x=>x.type==='Monster');if(candidates.length&&field.length<5){let i=chooseEffectTarget(candidates,'a Monster in your Graveyard to revive',side);if(i>=0){let x=candidates[i],gi=gy.indexOf(x);gy.splice(gi,1);field.push({...x,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});sfx('special');log(c.name+' Special Summons '+x.name+' from the Graveyard.')}}else log('No valid Monster is available to revive.')}
  checkEnd();
 }
 function monsterAbilities(c){return Array.isArray(c.abilities)&&c.abilities.length?c.abilities:[{effect:c.effect||'none',activation:c.activation||'auto'}]}
