@@ -53,6 +53,15 @@
 @media(max-width:700px){.room-layout{grid-template-columns:1fr}.room-hero{padding:18px}.room-emblem{width:58px;height:58px;flex-basis:58px;font-size:29px}.room-card>p{min-height:0}#duel .battle-side{padding:9px}#duel .zones{gap:4px;padding:5px}#duel .slot{min-height:76px;padding:3px;font-size:9px}#duel .magic-zones .slot{min-height:42px}#duel .hand-panel .card{min-height:190px}}
 
 
+/* EARTH target picker */
+#tributeModal .target-dialog{width:min(100%,460px);max-height:85vh;overflow:auto;padding:20px;border:1px solid var(--gold);border-radius:18px;background:linear-gradient(145deg,#263449,#151b29);box-shadow:0 22px 70px #000b}
+.target-choice{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:13px;border:1px solid #65718a;background:#182334;border-radius:11px;color:var(--ink);width:100%}
+.target-choice small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.target-choice.chosen{border:2px solid var(--gold);background:#4a3c27;box-shadow:0 0 14px #e9bd6244}
+.target-choice .target-mark{color:var(--gold);font-weight:900}
+.target-dialog .target-footer{display:flex;gap:8px;margin-top:14px;align-items:center}
+.target-dialog .target-footer span{flex:1;color:var(--gold);font-size:12px;font-weight:800}
+.target-dialog .target-list{display:grid;gap:9px;margin:16px 0}
 /* Simple tap-to-select Tribute picker */
 #tributeModal{position:fixed;inset:0;z-index:30;background:#050810eF;display:grid;place-items:center;padding:16px}#tributeModal.hidden{display:none!important}.tribute-dialog{width:min(100%,460px);max-height:85vh;overflow:auto;padding:20px;border:1px solid var(--gold);border-radius:18px;background:linear-gradient(145deg,#263449,#151b29);box-shadow:0 22px 70px #000b}.tribute-dialog h2{margin:10px 0}.tribute-choices{display:grid;gap:9px;margin:16px 0}.tribute-choice{display:flex;flex-direction:column;gap:5px;text-align:left;padding:13px;border:1px solid #65718a;background:#182334;border-radius:11px}.tribute-choice span{font-size:12px;color:var(--muted)}.tribute-choice.chosen{border:2px solid var(--gold);background:#4a3c27;box-shadow:0 0 14px #e9bd6244}.tribute-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tribute-footer span{flex:1;color:var(--gold);font-weight:800;font-size:13px}.tribute-footer button{min-width:85px}
  .audio-controls{display:flex;gap:6px;align-items:center}.audio-controls button{padding:8px 9px;font-size:11px;white-space:nowrap}@media(max-width:390px){.audio-controls{gap:4px}.audio-controls button{padding:7px 6px;font-size:10px}} .enhancement-chip{display:block;margin-top:4px;padding:3px 5px;border:1px solid #b58b4d;border-radius:6px;background:#3b3021;color:#f4d58f;font-size:9px;line-height:1.2;overflow-wrap:anywhere}
@@ -423,9 +432,9 @@ async function normalSummon(){
  indexes.forEach(i=>{let t=duel.pMon.splice(i,1)[0];duel.pGY.push(t);log(t.name+' is Tributed and sent to the Graveyard.');});
  duel.pMon.push({...c,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});duel.pDrawLocked=true;
  duel.pHand.splice(duel.selected,1);duel.selected=-1;duel.normal=true;
- sfx(need?'tribute':'summon');resolveMonsterAbilities(c,'player','auto');log((need?'Tribute Summon ':'Normal Summon ')+c.name+'.');renderDuel();
+ sfx(need?'tribute':'summon');await resolveMonsterAbilities(c,'player','auto');log((need?'Tribute Summon ':'Normal Summon ')+c.name+'.');renderDuel();
 }
-function activateSpell(){
+async function activateSpell(){
  if(!duel||duel.side!=='player'||duel.over)return;
  let c=selectedCard();if(!c)return alert('Select a card in your hand.');
  if(c.type!=='Spell')return alert('Select a Magic (Spell) card.');
@@ -448,7 +457,7 @@ function activateSpell(){
    else if(c.subtype==='Continuous'){duel.pBack.push({...c,set:false,continuous:true});duel.pDrawLocked=true;log(c.name+' remains face-up in your Magic Zone.');}
    duel.pHand.splice(duel.selected,1);duel.selected=-1;
  }else{
-   duel.pHand.splice(duel.selected,1);duel.selected=-1;duel.pDrawLocked=true;sfx('spell');resolveEffect(c,'player');duel.pGY.push(c);log('You activate '+c.name+'.');
+   duel.pHand.splice(duel.selected,1);duel.selected=-1;duel.pDrawLocked=true;sfx('spell');await resolveEffect(c,'player');duel.pGY.push(c);log('You activate '+c.name+'.');
  }
  renderDuel();
 }
@@ -468,22 +477,20 @@ async function setCard(){
  }else return alert('This card cannot be Set.');
  duel.pHand.splice(duel.selected,1);duel.selected=-1;renderDuel();
 }
-function flipSummon(){
+async function flipSummon(){
  if(!duel||duel.side!=='player'||duel.over)return;
  let m=duel.pMon.find(x=>x.selected);if(!m)return alert('Select a face-down monster on your field.');
  if(!m.set||m.pos!=='DEF')return alert('Only a face-down Defense Position monster can be Flip Summoned.');
  if(m.setTurn===duel.turn)return alert('A monster cannot be Flip Summoned on the same turn it was Set.');
- m.set=false;m.pos='ATK';m.flippedTurn=duel.turn;sfx('flip');log('You Flip Summon '+m.name+'.');resolveMonsterAbilities(m,'player','auto');renderDuel();
+ m.set=false;m.pos='ATK';m.flippedTurn=duel.turn;sfx('flip');log('You Flip Summon '+m.name+'.');await resolveMonsterAbilities(m,'player','auto');renderDuel();
 }
 function changePosition(){if(!duel||duel.side!=='player'||duel.over)return;let m=duel.pMon.find(x=>x.selected);if(!m)return alert('Select a monster on your field by tapping its zone.');if(m.summonedTurn===duel.turn||m.setTurn===duel.turn)return alert('A monster cannot manually change its battle position the turn it was Summoned or Set.');if(m.attacked)return alert('A monster that attacked this turn cannot change position.');if(m.flippedTurn===duel.turn)return alert('A monster that was Flip Summoned this turn cannot change position.');if(m.changedPositionTurn===duel.turn)return alert('A monster can manually change its battle position only once per turn.');m.pos=m.pos==='ATK'?'DEF':'ATK';m.changedPositionTurn=duel.turn;log(m.name+' changes to '+m.pos+' position.');renderDuel()}
-function chooseEffectTarget(list,label,side){
- if(!list.length)return -1;
- if(side!=='player')return 0;
- const menu=list.map((x,i)=>(i+1)+': '+(x.name||'Unknown Monster')).join('\\n');
- const n=+(prompt('Choose '+label+':\\n'+menu)||0)-1;
- return Number.isInteger(n)&&n>=0&&n<list.length?n:-1;
-}
-function resolveEffect(c,side){
+let effectTargetPending=null,effectTargetChosen=-1;
+function chooseEffectTarget(list,label,side){if(!list.length)return Promise.resolve(-1);if(side!=='player')return Promise.resolve(0);return new Promise(resolve=>{effectTargetPending=resolve;effectTargetChosen=-1;const modal=document.getElementById('tributeModal');modal.innerHTML='<div class="target-dialog"><div class="badge">CARD EFFECT</div><h2>Choose a Target</h2><p class="hint">'+esc(label)+'. Tap a Monster to select it.</p><div class="target-list">'+list.map((m,i)=>'<button type="button" class="target-choice" data-index="'+i+'" onclick="selectEffectTarget('+i+')"><span><b>'+esc(m.name||'Unknown Monster')+'</b><small>Level '+(m.level||1)+' · '+Number(m.atk||0).toLocaleString()+' ATK / '+Number(m.def||0).toLocaleString()+' DEF</small></span><span class="target-mark">SELECT</span></button>').join('')+'</div><div class="target-footer"><span id="effectTargetStatus">No target selected</span><button onclick="cancelEffectTarget()">Cancel</button><button class="primary" id="confirmEffectTarget" onclick="confirmEffectTarget()" disabled>Confirm</button></div></div>';modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');});}
+function selectEffectTarget(index){effectTargetChosen=index;document.querySelectorAll('.target-choice').forEach(el=>{const chosen=+el.dataset.index===index;el.classList.toggle('chosen',chosen);const mark=el.querySelector('.target-mark');if(mark)mark.textContent=chosen?'SELECTED':'SELECT';});const status=document.getElementById('effectTargetStatus');if(status)status.textContent='Target selected';const confirm=document.getElementById('confirmEffectTarget');if(confirm)confirm.disabled=false;}
+function confirmEffectTarget(){if(!effectTargetPending||effectTargetChosen<0)return;const resolve=effectTargetPending;effectTargetPending=null;const modal=document.getElementById('tributeModal');modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');resolve(effectTargetChosen);}
+function cancelEffectTarget(){if(!effectTargetPending)return;const resolve=effectTargetPending;effectTargetPending=null;const modal=document.getElementById('tributeModal');modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');resolve(-1);}
+async function resolveEffect(c,side){
  let you=side==='player',hand=duel[you?'pHand':'aHand'],deckNow=duel[you?'pDeck':'aDeck'],field=duel[you?'pMon':'aMon'],enemy=duel[you?'aMon':'pMon'],gy=duel[you?'pGY':'aGY'],enemyGY=duel[you?'aGY':'pGY'],lpKey=you?'pLP':'aLP',enemyLP=you?'aLP':'pLP';
  if(c.effect==='leech'){log(c.name+' creates a Soul Leech: the opponent loses 500 LP at the start of each of their turns while it remains on the field.');}
  else if(c.effect==='draw'){if(!duel[you?'pDrawLocked':'aDrawLocked']&&hand.length<5&&deckNow.length){hand.push(deckNow.pop());log(c.name+' draws 1 card.')}else log(c.name+' cannot draw: hand full or drawing is locked.');}
@@ -491,19 +498,19 @@ function resolveEffect(c,side){
  else if(c.effect==='heal2000'){duel[lpKey]=Math.min(8000,duel[lpKey]+2000);log(c.name+' restores up to 2,000 LP.')}
  else if(c.effect==='burn'){duel[enemyLP]-=500;log(c.name+' inflicts 500 damage.')}
  else if(c.effect==='drain'){duel[enemyLP]-=1000;log(c.name+' drains 1,000 LP from the opponent.')}
- else if(c.effect==='destroy'||c.effect==='destroyAttacker'){if(enemy.length){let i=chooseEffectTarget(enemy,'an opposing Monster to destroy',side);if(i>=0){let x=enemy.splice(i,1)[0];enemyGY.push(x);log(c.name+' destroys '+x.name+'.')}}else log('There is no opposing Monster to destroy.')}
- else if(c.effect==='devour'){if(enemy.length){let i=chooseEffectTarget(enemy,'an opposing Monster to devour',side);if(i>=0){let x=enemy.splice(i,1)[0],damage=Math.floor((x.atk||0)/2);enemyGY.push(x);duel[enemyLP]-=damage;log(c.name+' devours '+x.name+' and deals '+damage+' damage (half its ATK).')}}else log('Devour has no opposing Monster to target.')}
- else if(c.effect==='control'){if(enemy.length&&field.length<5){let i=chooseEffectTarget(enemy,'an opposing Monster to take control of',side);if(i>=0){let x=enemy.splice(i,1)[0];x.controlledBy=you?'player':'ai';field.push(x);log(c.name+' takes control of '+x.name+'.')}}else log('Control failed: no target or no open Monster Zone.')}
- else if(c.effect==='powerThief'){if(enemy.length&&field.length){let ti=chooseEffectTarget(enemy,'an opposing Monster to steal ATK from',side),ai=chooseEffectTarget(field,'one of your Monsters to receive the ATK',side);if(ti>=0&&ai>=0){let target=enemy[ti],ally=field[ai],amount=Math.min(1000,target.atk||0);target.atk=Math.max(0,(target.atk||0)-amount);ally.atk=(ally.atk||0)+amount;log(c.name+' steals '+amount+' ATK from '+target.name+' and gives it to '+ally.name+'.')}}else log('Power Thief needs an opposing Monster and one of your own.')}
+ else if(c.effect==='destroy'||c.effect==='destroyAttacker'){if(enemy.length){let i=await chooseEffectTarget(enemy,'an opposing Monster to destroy',side);if(i>=0){let x=enemy.splice(i,1)[0];enemyGY.push(x);log(c.name+' destroys '+x.name+'.')}}else log('There is no opposing Monster to destroy.')}
+ else if(c.effect==='devour'){if(enemy.length){let i=await chooseEffectTarget(enemy,'an opposing Monster to devour',side);if(i>=0){let x=enemy.splice(i,1)[0],damage=Math.floor((x.atk||0)/2);enemyGY.push(x);duel[enemyLP]-=damage;log(c.name+' devours '+x.name+' and deals '+damage+' damage (half its ATK).')}}else log('Devour has no opposing Monster to target.')}
+ else if(c.effect==='control'){if(enemy.length&&field.length<5){let i=await chooseEffectTarget(enemy,'an opposing Monster to take control of',side);if(i>=0){let x=enemy.splice(i,1)[0];x.controlledBy=you?'player':'ai';field.push(x);log(c.name+' takes control of '+x.name+'.')}}else log('Control failed: no target or no open Monster Zone.')}
+ else if(c.effect==='powerThief'){if(enemy.length&&field.length){let ti=await chooseEffectTarget(enemy,'an opposing Monster to steal ATK from',side),ai=ti>=0?await chooseEffectTarget(field,'one of your Monsters to receive the ATK',side):-1;if(ti>=0&&ai>=0){let target=enemy[ti],ally=field[ai],amount=Math.min(1000,target.atk||0);target.atk=Math.max(0,(target.atk||0)-amount);ally.atk=(ally.atk||0)+amount;log(c.name+' steals '+amount+' ATK from '+target.name+' and gives it to '+ally.name+'.')}}else log('Power Thief needs an opposing Monster and one of your own.')}
  else if(c.effect==='wipe'){if(enemy.length){let count=enemy.length;enemyGY.push(...enemy.splice(0));log(c.name+' destroys all '+count+' opposing Monsters.')}else log('There are no opposing Monsters to destroy.')}
- else if(c.effect==='boost'){let i=chooseEffectTarget(field,'one of your Monsters to boost',side),m=i>=0?field[i]:null;if(m){m.atk=(m.atk||0)+500;m.boosted=true;log(c.name+' gives '+m.name+' 500 ATK.')}else if(!field.length)log('No Monster is available to receive the boost.')}
- else if(c.effect==='revive'){let candidates=gy.filter(x=>x.type==='Monster');if(candidates.length&&field.length<5){let i=chooseEffectTarget(candidates,'a Monster in your Graveyard to revive',side);if(i>=0){let x=candidates[i],gi=gy.indexOf(x);gy.splice(gi,1);field.push({...x,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});sfx('special');log(c.name+' Special Summons '+x.name+' from the Graveyard.')}}else log('No valid Monster is available to revive.')}
+ else if(c.effect==='boost'){let i=await chooseEffectTarget(field,'one of your Monsters to boost',side),m=i>=0?field[i]:null;if(m){m.atk=(m.atk||0)+500;m.boosted=true;log(c.name+' gives '+m.name+' 500 ATK.')}else if(!field.length)log('No Monster is available to receive the boost.')}
+ else if(c.effect==='revive'){let candidates=gy.filter(x=>x.type==='Monster');if(candidates.length&&field.length<5){let i=await chooseEffectTarget(candidates,'a Monster in your Graveyard to revive',side);if(i>=0){let x=candidates[i],gi=gy.indexOf(x);gy.splice(gi,1);field.push({...x,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});sfx('special');log(c.name+' Special Summons '+x.name+' from the Graveyard.')}}else log('No valid Monster is available to revive.')}
  checkEnd();
 }
 function monsterAbilities(c){return Array.isArray(c.abilities)&&c.abilities.length?c.abilities:[{effect:c.effect||'none',activation:c.activation||'auto'}]}
-function resolveMonsterAbilities(c,side,mode='auto'){const abilities=monsterAbilities(c);abilities.forEach((a,i)=>{if(a.effect==='none'||(a.activation||'auto')!==mode)return;resolveEffect({...c,effect:a.effect},side);log(c.name+' uses ability '+(i+1)+': '+effectLabel(a.effect)+'.');});}
-function activateMonsterAbility(){if(!duel||duel.side!=='player'||duel.over)return;const m=duel.pMon.find(x=>x.selected);if(!m)return alert('Select one of your face-up Monsters first.');if(m.set)return alert('A face-down Monster cannot activate abilities.');const choices=monsterAbilities(m).map((a,i)=>({a,i})).filter(x=>(x.a.activation||'auto')==='manual'&&x.a.effect!=='none'&&(!m.abilityUsedTurn||m.abilityUsedTurn[x.i]!==duel.turn));if(!choices.length)return alert('This Monster has no available Manual ability right now. Quick Effects can be used when the opponent makes a move.');const menu=choices.map(x=>(x.i+1)+': '+effectLabel(x.a.effect)).join('\\n');const n=+(prompt('Choose a Manual ability to activate:\\n'+menu)||0)-1,choice=choices.find(x=>x.i===n);if(!choice)return;m.abilityUsedTurn=m.abilityUsedTurn||{};m.abilityUsedTurn[n]=duel.turn;resolveEffect({...m,effect:choice.a.effect},'player');log(m.name+' activates Manual ability '+(n+1)+'.');renderDuel();}
-function offerQuickResponses(trigger){if(!duel||duel.over)return;const options=[];duel.pMon.forEach(m=>{if(m.set)return;monsterAbilities(m).forEach((a,ai)=>{if((a.activation||'auto')==='quick'&&a.effect!=='none'&&(!m.abilityUsedTurn||m.abilityUsedTurn[ai]!==duel.turn))options.push({m,a,ai});});});if(!options.length)return;if(!confirm('QUICK EFFECT RESPONSE\\n'+trigger+'\\n\\nActivate a Quick Effect now?'))return;const menu=options.map((x,i)=>(i+1)+': '+x.m.name+' — Ability '+(x.ai+1)+': '+effectLabel(x.a.effect)).join('\\n');const n=+(prompt('Choose a Quick Effect:\\n'+menu)||0)-1,choice=options[n];if(!choice)return;choice.m.abilityUsedTurn=choice.m.abilityUsedTurn||{};choice.m.abilityUsedTurn[choice.ai]=duel.turn;log('You respond to '+trigger+' with '+choice.m.name+' — '+effectLabel(choice.a.effect)+'.');resolveEffect({...choice.m,effect:choice.a.effect},'player');renderDuel();}
+async function resolveMonsterAbilities(c,side,mode='auto'){const abilities=monsterAbilities(c);for(let i=0;i<abilities.length;i++){const a=abilities[i];if(a.effect==='none'||(a.activation||'auto')!==mode)continue;await resolveEffect({...c,effect:a.effect},side);log(c.name+' uses ability '+(i+1)+': '+effectLabel(a.effect)+'.');}}
+async function activateMonsterAbility(){if(!duel||duel.side!=='player'||duel.over)return;const m=duel.pMon.find(x=>x.selected);if(!m)return alert('Select one of your face-up Monsters first.');if(m.set)return alert('A face-down Monster cannot activate abilities.');const choices=monsterAbilities(m).map((a,i)=>({a,i})).filter(x=>(x.a.activation||'auto')==='manual'&&x.a.effect!=='none'&&(!m.abilityUsedTurn||m.abilityUsedTurn[x.i]!==duel.turn));if(!choices.length)return alert('This Monster has no available Manual ability right now. Quick Effects can be used when the opponent makes a move.');const menu=choices.map(x=>(x.i+1)+': '+effectLabel(x.a.effect)).join('\\n');const n=+(prompt('Choose a Manual ability to activate:\\n'+menu)||0)-1,choice=choices.find(x=>x.i===n);if(!choice)return;m.abilityUsedTurn=m.abilityUsedTurn||{};m.abilityUsedTurn[n]=duel.turn;await resolveEffect({...m,effect:choice.a.effect},'player');log(m.name+' activates Manual ability '+(n+1)+'.');renderDuel();}
+async function offerQuickResponses(trigger){if(!duel||duel.over)return;const options=[];duel.pMon.forEach(m=>{if(m.set)return;monsterAbilities(m).forEach((a,ai)=>{if((a.activation||'auto')==='quick'&&a.effect!=='none'&&(!m.abilityUsedTurn||m.abilityUsedTurn[ai]!==duel.turn))options.push({m,a,ai});});});if(!options.length)return;if(!confirm('QUICK EFFECT RESPONSE\\n'+trigger+'\\n\\nActivate a Quick Effect now?'))return;const menu=options.map((x,i)=>(i+1)+': '+x.m.name+' — Ability '+(x.ai+1)+': '+effectLabel(x.a.effect)).join('\\n');const n=+(prompt('Choose a Quick Effect:\\n'+menu)||0)-1,choice=options[n];if(!choice)return;choice.m.abilityUsedTurn=choice.m.abilityUsedTurn||{};choice.m.abilityUsedTurn[choice.ai]=duel.turn;log('You respond to '+trigger+' with '+choice.m.name+' — '+effectLabel(choice.a.effect)+'.');await resolveEffect({...choice.m,effect:choice.a.effect},'player');renderDuel();}
 function applyTurnStartEffects(activeSide){
  if(!duel||duel.over)return;
  const key=duel.turn+':'+activeSide;
@@ -560,12 +567,12 @@ function scoreAIMonster(card){
  if(duel.pMon.length>=2&&['wipe','devour','destroy','control'].includes(card.effect))score+=250;
  return score;
 }
-function aiTurn(){
+async function aiTurn(){
  if(!duel||duel.over)return;if(!duel.aDeck.length){checkEnd();return;}
  if(duel.aHand.length<5)duel.aHand.push(duel.aDeck.pop());else log('AI skips its draw because its hand is full.');if(checkEnd())return;
  let monsters=duel.aHand.filter(c=>c.type==='Monster'&&(c.level<5||(c.level<7&&duel.aMon.length>=1)||(c.level>=7&&duel.aMon.length>=2))).sort((a,b)=>scoreAIMonster(b)-scoreAIMonster(a));
  let chosen=monsters[0]||null;
- if(chosen&&duel.aMon.length<5){let need=chosen.level>=7?2:chosen.level>=5?1:0;for(let n=0;n<need;n++){let t=duel.aMon.pop();duel.aGY.push(t);log('AI Tributes '+t.name+'.')}duel.aHand.splice(duel.aHand.indexOf(chosen),1);duel.aMon.push({...chosen,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});duel.aDrawLocked=true;resolveMonsterAbilities(chosen,'ai','auto');log('AI '+(need?'Tribute ':'')+'Summons '+chosen.name+'.');offerQuickResponses('The AI Summoned '+chosen.name+'.');if(checkEnd())return;}
+ if(chosen&&duel.aMon.length<5){let need=chosen.level>=7?2:chosen.level>=5?1:0;for(let n=0;n<need;n++){let t=duel.aMon.pop();duel.aGY.push(t);log('AI Tributes '+t.name+'.')}duel.aHand.splice(duel.aHand.indexOf(chosen),1);duel.aMon.push({...chosen,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});duel.aDrawLocked=true;await resolveMonsterAbilities(chosen,'ai','auto');log('AI '+(need?'Tribute ':'')+'Summons '+chosen.name+'.');await offerQuickResponses('The AI Summoned '+chosen.name+'.');if(checkEnd())return;}
  let spellCandidates=duel.aHand.filter(c=>c.type==='Spell').map(c=>({card:c,score:(()=>{switch(c.effect){
  case 'wipe':return duel.pMon.length>=2?120:duel.pMon.length?35:-100;
  case 'devour':return duel.pMon.length?105:-100;
@@ -582,10 +589,10 @@ function aiTurn(){
  default:return 0;
  }})()})).sort((a,b)=>b.score-a.score);
  let bestSpell=spellCandidates[0],spell=bestSpell&&bestSpell.score>0?bestSpell.card:null;
- if(spell){offerQuickResponses('The AI is activating '+spell.name+'.');if(checkEnd())return;duel.aHand.splice(duel.aHand.indexOf(spell),1);duel.aDrawLocked=true;sfx('spell');resolveEffect(spell,'ai');duel.aGY.push(spell);log('AI chooses '+spell.name+' based on the current field.');if(checkEnd())return;}
+ if(spell){await offerQuickResponses('The AI is activating '+spell.name+'.');if(checkEnd())return;duel.aHand.splice(duel.aHand.indexOf(spell),1);duel.aDrawLocked=true;sfx('spell');await resolveEffect(spell,'ai');duel.aGY.push(spell);log('AI chooses '+spell.name+' based on the current field.');if(checkEnd())return;}
  for(let m of [...duel.aMon]){
   if(duel.over)return;if(!duel.aMon.includes(m)||m.pos!=='ATK'||m.set)continue;
-  offerQuickResponses(m.name+' is preparing to attack.');if(checkEnd())return;if(!duel.aMon.includes(m))continue;
+  await offerQuickResponses(m.name+' is preparing to attack.');if(checkEnd())return;if(!duel.aMon.includes(m))continue;
   if(duel.pMon.length){
    let targetIndex=chooseAITarget(m,duel.pMon);if(targetIndex<0)continue;
    let t=duel.pMon[targetIndex];if(t.set){t.set=false;log('AI reveals your face-down Monster: '+t.name+'.');}
