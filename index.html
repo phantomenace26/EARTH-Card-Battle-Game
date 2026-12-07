@@ -65,7 +65,7 @@
 <main>
 <section id="home" class="page active">
 <div class="hero"><span class="badge">CLASSIC CARD BATTLES · HERO OR VILLAIN</span><h1>YOUR DECK. YOUR DESTINY.</h1><p>Build Monster and Magic decks with your own gallery artwork. Offline AI is the main way to play; you can also battle a friend on one iPhone or use private invitation battles between phones when the secure room service is connected.</p><div class="actions"><button class="primary" onclick="page('forge')">Create a card</button><button onclick="page('duel')">Start a duel</button></div></div>
-<div class="grid"><div class="panel"><div class="muted">CARD COLLECTION</div><h2 id="countCards">0</h2><p class="hint">Your custom and starter cards.</p></div><div class="panel"><div class="muted">ACTIVE DECK</div><h2 id="countDeck">0 / 40</h2><p class="hint">Build a legal deck of 20–40 cards.</p></div><div class="panel"><div class="muted">DUEL RECORD</div><h2 id="record">0 W – 0 L</h2><p class="hint">Your offline record.</p></div></div>
+<div class="grid"><div class="panel"><div class="muted">CARD COLLECTION</div><h2 id="countCards">0</h2><p class="hint">Your custom cards and creatures from the real world.</p></div><div class="panel"><div class="muted">ACTIVE DECK</div><h2 id="countDeck">0 / 40</h2><p class="hint">Build a legal deck of 20–40 cards.</p></div><div class="panel"><div class="muted">DUEL RECORD</div><h2 id="record">0 W – 0 L</h2><p class="hint">Your offline record.</p></div></div>
 <div class="panel"><h2>EARTH · Classic-era rules</h2><div class="grid"><div>Starting Life Points<br><b>8,000 LP</b></div><div>Deck size<br><b>20–40 cards</b></div><div>Monster stat budget<br><b>ATK + DEF ≤ 12,000</b></div><div>Copies<br><b>Up to 3 per card</b></div></div><p class="hint">EARTH battle rules: one Normal Summon or Normal Set each turn. Level 5–6 requires 1 Tribute; Level 7+ requires 2. Flip Summons and effect-based Special Summons are supported. No Synchro, Xyz, Pendulum, or Link Summoning. Monster ATK + DEF cannot exceed 12,000. Elements: EARTH, WATER, FIRE, WIND, LIGHT, and DARK.</p></div>
 </section>
 <section id="forge" class="page">
@@ -112,14 +112,14 @@
 <script>
 const $=id=>document.getElementById(id);
 const starter=[
-{id:'m1',name:'Stoneguard Squire',type:'Monster',attr:'EARTH',race:'Warrior',level:4,atk:1500,def:1800,effect:'none',desc:'A steadfast defender of the old city.',icon:'🛡️'},
-{id:'m2',name:'Tidecaller',type:'Monster',attr:'WATER',race:'Spellcaster',level:4,atk:1600,def:1500,effect:'heal',desc:'When summoned, gain 500 LP.',icon:'🌊'},
-{id:'m3',name:'Ashwing Drake',type:'Monster',attr:'FIRE',race:'Dragon',level:5,atk:2100,def:1500,effect:'burn',desc:'When summoned, inflict 500 damage.',icon:'🐉'},
-{id:'m4',name:'Moonlit Archer',type:'Monster',attr:'LIGHT',race:'Warrior',level:4,atk:1700,def:1400,effect:'none',desc:'A careful shot from the moonlit ridge.',icon:'🏹'},
-{id:'m5',name:'Graveyard Sentinel',type:'Monster',attr:'DARK',race:'Zombie',level:4,atk:1300,def:1900,effect:'draw',desc:'When summoned, draw 1 card.',icon:'💀'},
-{id:'m6',name:'Tempest Hawk',type:'Monster',attr:'WIND',race:'Beast',level:4,atk:1800,def:1200,effect:'boost',desc:'When summoned, gain 500 ATK this turn.',icon:'🦅'},
-{id:'s1',name:'Renewal of Earth',type:'Spell',attr:'EARTH',effect:'heal',desc:'Gain 500 LP.',icon:'🌱'},
-{id:'s2',name:'Meteor Break',type:'Spell',attr:'FIRE',effect:'burn',desc:'Inflict 500 damage to your opponent.',icon:'☄️'}
+{id:'m1',name:'African Lion',type:'Monster',attr:'FIRE',race:'Beast',level:4,atk:1900,def:1400,effect:'none',desc:'A powerful real-world predator of the African savanna.',icon:'🦁'},
+{id:'m2',name:'Great White Shark',type:'Monster',attr:'WATER',race:'Sea Serpent',level:4,atk:1800,def:1600,effect:'destroy',desc:'An ocean hunter with a devastating bite.',icon:'🦈'},
+{id:'m3',name:'Gray Wolf',type:'Monster',attr:'DARK',race:'Beast',level:4,atk:1600,def:1700,effect:'none',desc:'A clever pack hunter that survives through teamwork.',icon:'🐺'},
+{id:'m4',name:'Golden Eagle',type:'Monster',attr:'WIND',race:'Beast',level:4,atk:1700,def:1300,effect:'boost',desc:'A powerful raptor that strikes from the sky.',icon:'🦅'},
+{id:'m5',name:'African Elephant',type:'Monster',attr:'EARTH',race:'Beast',level:5,atk:2000,def:2100,effect:'heal',desc:'A massive and resilient guardian of the grasslands.',icon:'🐘'},
+{id:'m6',name:'Komodo Dragon',type:'Monster',attr:'EARTH',race:'Beast',level:4,atk:1750,def:1550,effect:'burn',desc:'A real-world island predator with a dangerous bite.',icon:'🦎'},
+{id:'s1',name:'Earthquake',type:'Spell',attr:'EARTH',effect:'destroy',desc:'The ground shakes beneath your opponent. Destroy an opposing Monster.',icon:'🌋'},
+{id:'s2',name:'Tropical Storm',type:'Spell',attr:'WATER',effect:'burn',desc:'A powerful storm batters your opponent for 500 damage.',icon:'🌪️'}
 ];
 let collection=JSON.parse(localStorage.getItem('earth_collection')||'null')||starter.map(c=>({...c}));
 let deck=(JSON.parse(localStorage.getItem('earth_deck')||'null')||starter.flatMap(c=>[{...c},{...c}])).filter(c=>c.type!=='Trap');
