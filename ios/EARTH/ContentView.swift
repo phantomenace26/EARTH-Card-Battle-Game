@@ -1,5 +1,6 @@
 import PhotosUI
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
     @EnvironmentObject private var store: EARTHStore
@@ -121,11 +122,10 @@ struct ContentView: View {
             .navigationBarHidden(true)
             .onChange(of: selectedPhoto) { _, item in
                 Task {
-                    guard let data = try? await item?.loadTransferable(type: Data.self) else { return }
-                    await MainActor.run {
-                        store.addCard(artwork: data)
-                        selectedPhoto = nil
-                    }
+                    guard let item,
+                          let data = try? await item.loadTransferable(type: Data.self) else { return }
+                    store.addCard(artwork: data)
+                    selectedPhoto = nil
                 }
             }
             .alert("Create a Deck", isPresented: $showingNewDeck) {
