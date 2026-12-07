@@ -373,28 +373,41 @@ function attack(){
 }
 function endTurn(){if(!duel||duel.side!=='player'||duel.over)return;if(duel.mode==='remote'){duel.turn++;duel.normal=false;duel.pDrawLocked=false;duel.aDrawLocked=false;duel.selected=-1;duel.selectedTarget=null;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>{m.attacked=false;m.selected=false});duel.phase='Draw Phase';duel.side='remote';log('Your turn ended. Waiting for your opponent.');remoteSendState(remoteSeat===1?2:1);renderDuel();roomStatus('Turn passed. Waiting for your opponent.');return;}if(duel.mode==='local'){swapLocalSides();log('Player '+(duel.localPlayer===1?2:1)+' ended their turn. Pass the device to Player '+duel.localPlayer+'.');renderDuel();$('handoffTitle').textContent='Player '+duel.localPlayer+'’s turn';$('handoffText').textContent='Hand the device to Player '+duel.localPlayer+'. The previous player’s hand is hidden.';$('handoff').classList.add('show');return;}duel.side='ai';duel.selectedTarget=null;duel.turn++;duel.normal=false;duel.pDrawLocked=false;duel.aDrawLocked=false;duel.pDrawLocked=false;duel.aDrawLocked=false;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>{m.attacked=false});duel.phase='AI Turn';if(applyTurnStartEffects('ai'))return;renderDuel();setTimeout(aiTurn,450)}
 function chooseAITarget(attacker, defenders){
- // Prefer a safe destruction, then a favorable battle; avoid sacrificing a Monster unnecessarily.
- let bestIndex=-1,bestScore=-Infinity;
+ // The AI values safe trades and avoids attacks that would needlessly destroy its own Monster.
+ let bestIndex=-1,bestScore=0;
  defenders.forEach((target,index)=>{
-  let score;
+  let score=0;
   if(target.set){
-   // The AI does not inspect the hidden card's stats; it treats a Set card as an uncertain defense.
-   score=180;
+   // Do not inspect hidden stats; attack a Set Monster only when there is no known safer play.
+   score=24;
   }else if(target.pos==='DEF'){
-   score=170+Math.min(40,(attacker.atk-target.def)/100);
+   let margin=attacker.atk-target.def;
+   score=margin>0?125+Math.min(35,margin/150):-45-Math.min(35,Math.abs(margin)/150);
   }else{
    let diff=attacker.atk-target.atk;
-   score=diff>0?100+Math.min(60,diff/100):diff===0?-28:-110-Math.min(60,Math.abs(diff)/100);
+   score=diff>0?105+Math.min(55,diff/150):diff===0?8:-125-Math.min(55,Math.abs(diff)/150);
   }
+  if(target.effect==='leech')score+=12;
+  if(target.effect==='draw')score+=5;
   if(score>bestScore){bestScore=score;bestIndex=index;}
  });
  return bestIndex;
 }
+function scoreAIMonster(card){
+ let score=(card.atk||0)*0.7+(card.def||0)*0.2;
+ const effectValue={leech:700,draw:300,boost:220,heal:180,burn:180,destroy:360,devour:420,control:380,wipe:520,powerThief:300,revive:240};
+ score+=effectValue[card.effect]||0;
+ if(card.level>=7)score-=duel.aMon.length<2?120:0;
+ else if(card.level>=5)score-=duel.aMon.length<1?60:0;
+ if(duel.aLP<=3000&&['heal','heal2000','leech'].includes(card.effect))score+=250;
+ if(duel.pMon.length>=2&&['wipe','devour','destroy','control'].includes(card.effect))score+=250;
+ return score;
+}
 function aiTurn(){
  if(!duel||duel.over)return;if(!duel.aDeck.length){checkEnd();return;}
  if(duel.aHand.length<5)duel.aHand.push(duel.aDeck.pop());else log('AI skips its draw because its hand is full.');if(checkEnd())return;
- let monsters=duel.aHand.filter(c=>c.type==='Monster').sort((a,b)=>((b.atk||0)+(b.effect==='leech'?650:0)+(b.effect==='draw'&&duel.aHand.length<5?200:0))-((a.atk||0)+(a.effect==='leech'?650:0)+(a.effect==='draw'&&duel.aHand.length<5?200:0)));
- let chosen=monsters.find(c=>c.level<5||(c.level<7&&duel.aMon.length>=1)||(c.level>=7&&duel.aMon.length>=2));
+ let monsters=duel.aHand.filter(c=>c.type==='Monster'&&(c.level<5||(c.level<7&&duel.aMon.length>=1)||(c.level>=7&&duel.aMon.length>=2))).sort((a,b)=>scoreAIMonster(b)-scoreAIMonster(a));
+ let chosen=monsters[0]||null;
  if(chosen&&duel.aMon.length<5){let need=chosen.level>=7?2:chosen.level>=5?1:0;for(let n=0;n<need;n++){let t=duel.aMon.pop();duel.aGY.push(t);log('AI Tributes '+t.name+'.')}duel.aHand.splice(duel.aHand.indexOf(chosen),1);duel.aMon.push({...chosen,pos:'ATK',set:false,summonedTurn:duel.turn,attacked:false});duel.aDrawLocked=true;resolveEffect(chosen,'ai');log('AI '+(need?'Tribute ':'')+'Summons '+chosen.name+'.');if(checkEnd())return;}
  let spellCandidates=duel.aHand.filter(c=>c.type==='Spell').map(c=>({card:c,score:(()=>{switch(c.effect){
  case 'wipe':return duel.pMon.length>=2?120:duel.pMon.length?35:-100;
