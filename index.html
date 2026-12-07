@@ -467,9 +467,16 @@ async function activateSetMagic(index){
  duel.pBack.splice(index,1);
  duel.pDrawLocked=true;
  sfx('spell');
- await resolveEffect(card,'player');
- duel.pGY.push(card);
- log('You activate your Set Magic card: '+card.name+'.');
+ if(card.subtype==='Continuous'){
+   card.set=false;card.continuous=true;card.setSide='player';duel.pBack.push(card);
+   if(card.effect!=='leech')await resolveEffect(card,'player');
+   log('You activate your Set Continuous Magic: '+card.name+' remains face-up in your Magic Zone.');
+   await applyContinuousWipes();
+ }else{
+   await resolveEffect(card,'player');
+   duel.pGY.push(card);
+   log('You activate your Set Magic card: '+card.name+'.');
+ }
  renderDuel();
 }
 async function setCard(){
@@ -603,7 +610,7 @@ async function aiTurn(){
  default:return 0;
  }})()})).sort((a,b)=>b.score-a.score);
  let bestSpell=spellCandidates[0],spell=bestSpell&&bestSpell.score>0?bestSpell.card:null;
- if(spell){await offerQuickResponses('The AI is activating '+spell.name+'.');if(checkEnd())return;duel.aHand.splice(duel.aHand.indexOf(spell),1);duel.aDrawLocked=true;sfx('spell');await resolveEffect(spell,'ai');duel.aGY.push(spell);log('AI chooses '+spell.name+' based on the current field.');if(checkEnd())return;}
+ if(spell){await offerQuickResponses('The AI is activating '+spell.name+'.');if(checkEnd())return;duel.aHand.splice(duel.aHand.indexOf(spell),1);duel.aDrawLocked=true;sfx('spell');if(spell.subtype==='Continuous'){duel.aBack.push({...spell,set:false,continuous:true,setSide:'ai'});if(spell.effect!=='leech')await resolveEffect(spell,'ai');log('AI activates '+spell.name+' as a face-up Continuous Magic.');await applyContinuousWipes();}else{await resolveEffect(spell,'ai');duel.aGY.push(spell);log('AI chooses '+spell.name+' based on the current field.');}if(checkEnd())return;}
  for(let m of [...duel.aMon]){
   if(duel.over)return;if(!duel.aMon.includes(m)||m.pos!=='ATK'||m.set)continue;
   await offerQuickResponses(m.name+' is preparing to attack.');if(checkEnd())return;if(!duel.aMon.includes(m))continue;
