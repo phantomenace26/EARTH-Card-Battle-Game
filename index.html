@@ -121,7 +121,34 @@ const starter=[
 {id:'s1',name:'Earthquake',type:'Spell',attr:'EARTH',effect:'destroy',desc:'The ground shakes beneath your opponent. Destroy an opposing Monster.',icon:'🌋'},
 {id:'s2',name:'Tropical Storm',type:'Spell',attr:'WATER',effect:'burn',desc:'A powerful storm batters your opponent for 500 damage.',icon:'🌪️'}
 ];
+const worldCatalog=[
+{id:'world-tiger',name:'Bengal Tiger',type:'Monster',attr:'FIRE',race:'Beast',level:5,atk:2100,def:1800,effect:'boost',desc:'Modern wildlife · Asia. A powerful striped predator of forests and grasslands.',icon:'🐅'},
+{id:'world-polar-bear',name:'Polar Bear',type:'Monster',attr:'WATER',race:'Beast',level:5,atk:1900,def:2200,effect:'heal',desc:'Modern wildlife · Arctic. A powerful swimmer built for the frozen north.',icon:'🐻‍❄️'},
+{id:'world-crocodile',name:'Saltwater Crocodile',type:'Monster',attr:'WATER',race:'Sea Serpent',level:4,atk:1850,def:1900,effect:'destroy',desc:'Modern wildlife · Oceania. A massive reptile that rules coastal waters.',icon:'🐊'},
+{id:'world-gorilla',name:'Mountain Gorilla',type:'Monster',attr:'EARTH',race:'Beast',level:5,atk:1800,def:2100,effect:'none',desc:'Modern wildlife · Africa. A strong and intelligent forest giant.',icon:'🦍'},
+{id:'world-bison',name:'American Bison',type:'Monster',attr:'EARTH',race:'Beast',level:4,atk:1700,def:1900,effect:'none',desc:'Modern wildlife · North America. A resilient grazer of open plains.',icon:'🦬'},
+{id:'world-jaguar',name:'Jaguar',type:'Monster',attr:'DARK',race:'Beast',level:4,atk:1800,def:1500,effect:'burn',desc:'Modern wildlife · South America. A stealthy forest hunter with a crushing bite.',icon:'🐆'},
+{id:'world-blue-whale',name:'Blue Whale',type:'Monster',attr:'WATER',race:'Sea Serpent',level:7,atk:2600,def:3000,effect:'heal2000',desc:'Modern wildlife · Global oceans. The largest animal known to have lived.',icon:'🐋'},
+{id:'world-emperor-penguin',name:'Emperor Penguin',type:'Monster',attr:'WATER',race:'Beast',level:4,atk:1400,def:1900,effect:'heal',desc:'Modern wildlife · Antarctica. Endures extreme cold through cooperation.',icon:'🐧'},
+{id:'world-red-kangaroo',name:'Red Kangaroo',type:'Monster',attr:'EARTH',race:'Beast',level:4,atk:1650,def:1600,effect:'boost',desc:'Modern wildlife · Australia. A powerful jumper of the open outback.',icon:'🦘'},
+{id:'world-snow-leopard',name:'Snow Leopard',type:'Monster',attr:'WIND',race:'Beast',level:4,atk:1750,def:1650,effect:'none',desc:'Modern wildlife · Central Asia. A mountain predator with remarkable agility.',icon:'🐆'},
+{id:'world-mammoth',name:'Woolly Mammoth',type:'Monster',attr:'EARTH',race:'Beast',level:6,atk:2300,def:2500,effect:'heal',desc:'Prehistoric life · Eurasia and North America. An Ice Age giant with a thick coat.',icon:'🦣'},
+{id:'world-trex',name:'Tyrannosaurus Rex',type:'Monster',attr:'FIRE',race:'Dinosaur',level:7,atk:2800,def:2200,effect:'devour',desc:'Prehistoric life · North America. A powerful Late Cretaceous predator.',icon:'🦖'},
+{id:'world-triceratops',name:'Triceratops',type:'Monster',attr:'EARTH',race:'Dinosaur',level:6,atk:2200,def:2600,effect:'boost',desc:'Prehistoric life · North America. A horned herbivore protected by a massive frill.',icon:'🦕'},
+{id:'world-megalodon',name:'Megalodon',type:'Monster',attr:'WATER',race:'Sea Serpent',level:8,atk:3000,def:2800,effect:'destroy',desc:'Prehistoric life · Ancient oceans. An enormous extinct shark.',icon:'🦈'},
+{id:'world-smilodon',name:'Saber-Toothed Cat',type:'Monster',attr:'DARK',race:'Beast',level:5,atk:2100,def:1800,effect:'burn',desc:'Prehistoric life · The Americas. An Ice Age hunter with elongated canine teeth.',icon:'🐅'},
+{id:'world-direwolf',name:'Dire Wolf',type:'Monster',attr:'DARK',race:'Beast',level:5,atk:1900,def:2000,effect:'boost',desc:'Prehistoric life · North America. A robust extinct canid of the Ice Age.',icon:'🐺'},
+{id:'world-dodo',name:'Dodo',type:'Monster',attr:'EARTH',race:'Beast',level:3,atk:900,def:1400,effect:'draw',desc:'Extinct species · Mauritius. A flightless island bird lost to history.',icon:'🦤'},
+{id:'world-giant-sloth',name:'Giant Ground Sloth',type:'Monster',attr:'EARTH',race:'Beast',level:6,atk:2100,def:2700,effect:'heal2000',desc:'Extinct species · The Americas. A massive plant-eater from the Ice Age.',icon:'🦥'},
+{id:'world-phoenix',name:'Ashwing Phoenix',type:'Monster',attr:'FIRE',race:'Mythical',level:6,atk:2400,def:1900,effect:'revive',desc:'EARTH Mythic · A legendary firebird reborn from its own ashes.',icon:'🔥'},
+{id:'world-leviathan',name:'Abyssal Leviathan',type:'Monster',attr:'WATER',race:'Mythical',level:8,atk:2900,def:3000,effect:'drain',desc:'EARTH Mythic · An original sea titan said to sleep beneath the deepest trenches.',icon:'🐉'},
+{id:'world-stormgriffin',name:'Storm Griffin',type:'Monster',attr:'WIND',race:'Mythical',level:6,atk:2300,def:2200,effect:'boost',desc:'EARTH Mythic · An original guardian with the body of a lion and wings of a storm.',icon:'🦅'},
+{id:'world-stonewarden',name:'Stone Warden',type:'Monster',attr:'EARTH',race:'Mythical',level:7,atk:2400,def:3000,effect:'heal',desc:'EARTH Legend · An original ancient guardian formed from living mountain rock.',icon:'🗿'}
+];
 let collection=JSON.parse(localStorage.getItem('earth_collection')||'null')||starter.map(c=>({...c}));
+const knownCollectionIds=new Set(collection.map(c=>c.id));
+worldCatalog.forEach(c=>{if(!knownCollectionIds.has(c.id))collection.push({...c})});
+localStorage.setItem('earth_collection',JSON.stringify(collection));
 let deck=(JSON.parse(localStorage.getItem('earth_deck')||'null')||starter.flatMap(c=>[{...c},{...c}])).filter(c=>c.type!=='Trap');
 let savedDecks=(()=>{try{return JSON.parse(localStorage.getItem('earth_decks')||'null')}catch(e){return null}})();
 if(!Array.isArray(savedDecks)||!savedDecks.length)savedDecks=[{id:'deck-'+Date.now(),name:'My Deck',cards:deck.map(c=>({...c}))}];
