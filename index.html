@@ -67,6 +67,51 @@
 #duel .control-panel:not(.collapsed){box-shadow:0 8px 35px #000b}
 #duel .control-panel .actions button{flex:1 1 calc(50% - 7px);min-width:calc(50% - 7px)}
 @media(min-width:701px){#duel .control-panel{left:auto;right:18px;width:min(430px,calc(100% - 36px))}}
+
+/* EARTH classic duel-mat refresh */
+#duel{display:flex;flex-direction:column;gap:0}
+#duel>.duel-heading{order:0}
+#duel>.duel-setup{order:1}
+#duel>.battle-status{order:2}
+#duel>.opponent-side{order:3}
+#duel>.player-side{order:4}
+#duel>.battle-log-panel{order:5}
+#duel>.hand-panel{order:6}
+#duel>.control-panel{order:7}
+#duel>.battle-side{margin:5px 0;padding:12px 10px;border-radius:16px;position:relative}
+#duel>.opponent-side{border:1px solid #8d5b64;border-top:3px solid #c4777f;border-bottom:1px solid #8d5b64;background:radial-gradient(ellipse at 50% 0%,#5a303b66,transparent 65%),linear-gradient(180deg,#241d2b,#141b29)}
+#duel>.player-side{border:1px solid #548d79;border-top:3px solid #76c5a0;border-bottom:1px solid #548d79;background:radial-gradient(ellipse at 50% 100%,#24584466,transparent 65%),linear-gradient(180deg,#14252a,#172331)}
+#duel>.battle-side h3{display:flex;align-items:center;gap:8px;margin:10px 2px 6px;color:#e8d4a8}
+#duel>.battle-side h3:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#c6a66b66,transparent)}
+#duel .zones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px;border:1px solid #c4a66b38;border-radius:12px;background:linear-gradient(135deg,#090f19dd,#182334dd);box-shadow:inset 0 0 22px #0007}
+#duel .battle-side .slot{min-height:94px;padding:5px 3px;border:1px solid #a58b5d88;border-radius:8px;background:linear-gradient(155deg,#344258,#182334);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;font-size:10px;line-height:1.2;overflow:hidden;box-shadow:inset 0 0 12px #0006,0 3px 8px #0005}
+#duel .opponent-side .slot{background:linear-gradient(155deg,#49313c,#211e2c);border-color:#b8797b88}
+#duel .player-side .slot{background:linear-gradient(155deg,#24483f,#172932);border-color:#78b99a88}
+#duel .battle-side .slot:empty{background:linear-gradient(145deg,#111a27,#1b2938);border:1px dashed #8994a466;box-shadow:inset 0 0 14px #0008}
+#duel .battle-side .slot .mini{font-size:10px;font-weight:800;line-height:1.2;max-width:100%;overflow-wrap:anywhere;color:#fff0d0}
+#duel .battle-side .slot b{font-size:9px;letter-spacing:1px;color:#f2d28e}
+#duel .battle-side .slot small{font-size:9px;color:#d6dfeb;overflow-wrap:anywhere}
+#duel .battle-side .slot.targetable{outline:1px solid #cf7c83;box-shadow:0 0 10px #cf7c8344,inset 0 0 12px #0006}
+#duel .battle-side .slot.target-selected{outline:2px solid #f3cb69;background:linear-gradient(155deg,#70552d,#302a25);box-shadow:0 0 15px #f3cb6977}
+#duel .magic-zones .slot{min-height:42px;border:1px solid #5b9b91;background:linear-gradient(145deg,#1c4947,#142b30);font-size:9px}
+#duel .side-head{padding:2px 4px 9px}
+#duel .side-head .life{font-size:clamp(23px,6vw,31px);font-variant-numeric:tabular-nums;letter-spacing:.5px}
+#duel .side-label{padding:6px 9px;border:1px solid #ffffff22;border-radius:99px;background:#080d1877}
+#duel>.battle-status{padding:4px 0;margin:8px 0;justify-content:center;position:relative}
+#duel>.battle-status:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,transparent,#c7a66b88,transparent);z-index:0}
+#duel>.battle-status .badge{position:relative;z-index:1;box-shadow:0 2px 10px #0008}
+#duel>.battle-log-panel{margin:8px 0}
+@media(max-width:600px){
+ #duel{gap:0}
+ #duel>.battle-side{padding:9px 7px;margin:4px 0}
+ #duel .zones{gap:3px;padding:4px}
+ #duel .battle-side .slot{min-height:78px;padding:4px 2px;font-size:9px}
+ #duel .battle-side .slot .mini{font-size:9px}
+ #duel .battle-side .slot b,#duel .battle-side .slot small{font-size:8px}
+ #duel .magic-zones .slot{min-height:38px}
+ #duel .side-head .life{font-size:25px}
+}
+
 </style>
 </head>
 <body>
