@@ -249,7 +249,7 @@ const knownCollectionIds=new Set(collection.map(c=>c.id));
 worldCatalog.forEach(c=>{if(!knownCollectionIds.has(c.id))collection.push({...c})});
 try{localStorage.setItem('earth_collection',JSON.stringify(collection))}catch(e){/* Keep the built-in catalog available if Safari storage is full or unavailable. */}
 const hydrateDeckCard=c=>{const base=collection.find(x=>x.id===c.id)||{};return {...base,...c,image:c.image||base.image||''}};
-let deck=(safeStoredJSON('earth_deck',null)||starter.flatMap(c=>[{...c},{...c}])).filter(c=>c.type!=='Trap').map(hydrateDeckCard);
+let deck=(safeStoredJSON('earth_deck',null)||starter.flatMap(c=>[{...c},{...c},{...c}])).filter(c=>c.type!=='Trap').map(hydrateDeckCard);
 let savedDecks=(()=>{try{return JSON.parse(localStorage.getItem('earth_decks')||'null')}catch(e){return null}})();
 if(!Array.isArray(savedDecks)||!savedDecks.length)savedDecks=[{id:'deck-'+Date.now(),name:'My Deck',cards:deck.map(c=>({...c}))}];
 savedDecks.forEach(d=>{d.cards=(Array.isArray(d.cards)?d.cards:[]).filter(c=>c.type!=='Trap').map(hydrateDeckCard)});
@@ -306,7 +306,7 @@ function addDeck(i){
 }
 function removeDeck(i){const index=Number(i);if(!Number.isInteger(index)||index<0||index>=deck.length)return;const removed=deck.splice(index,1)[0];const saved=persistDeckOnly();if(saved)$('deckFeedback').textContent='Removed '+removed.name+'. Deck total: '+deck.length+' / 40.';}
 function clearDeck(){if(!deck.length)return;$('deckFeedback').textContent='';deck=[];const saved=persistDeckOnly();if(saved)$('deckFeedback').textContent='Deck cleared. Add cards from your Card Library.';}
-function starterDeck(){deck=[];starter.filter(c=>c.type!=='Trap').forEach(c=>{deck.push({...c,id:c.id});deck.push({...c,id:c.id})});const saved=persistDeckOnly();if(saved)$('deckFeedback').textContent='Starter deck added: '+deck.length+' cards. You can edit it now.';}
+function starterDeck(){deck=[];starter.filter(c=>c.type!=='Trap').forEach(c=>{for(let copy=0;copy<3;copy++)deck.push({...c,id:c.id})});const saved=persistDeckOnly();if(saved)$('deckFeedback').textContent='Starter deck added: '+deck.length+' cards. Your 24-card deck is ready to battle.';}
 const abilityEffectOptions=[['none','No effect'],['draw','Draw 1 card'],['heal','Restore 500 LP'],['burn','Inflict 500 damage'],['boost','Give a monster +500 ATK'],['destroy','Destroy an opposing monster'],['revive','Revive a Monster'],['drain','Drain 1,000 LP'],['heal2000','Restore 2,000 LP'],['devour','Devour an opposing Monster'],['control','Take control of an opposing Monster'],['powerThief','Steal 1,000 ATK'],['wipe','Destroy all opposing Monsters'],['destroyMagic','Destroy 1 opposing Magic card'],['wipeMagic','Destroy all opposing Magic cards'],['leech','Soul Leech']];
 function effectLabel(effect){return (abilityEffectOptions.find(x=>x[0]===effect)||[effect,effect])[1]}
 function activationLabel(mode){return mode==='manual'?'Manual':mode==='quick'?'Quick Effect':'Automatic'}
