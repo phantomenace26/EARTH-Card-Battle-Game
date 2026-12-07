@@ -487,7 +487,7 @@ async function normalSummon(){
  duel.pHand.splice(duel.selected,1);duel.selected=-1;duel.normal=true;
  sfx(need?'tribute':'summon');await resolveMonsterAbilities(c,'player','auto');log((need?'Tribute Summon ':'Normal Summon ')+c.name+'.');await applyContinuousWipes();renderDuel();
 }
-async function activateSpell(){
+async async function activateSpell(){
  if(!duel||duel.side!=='player'||duel.over)return;
  let c=selectedCard();if(!c)return alert('Select a card in your hand.');
  if(c.type!=='Spell')return alert('Select a Magic (Spell) card.');
