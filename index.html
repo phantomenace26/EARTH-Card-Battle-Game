@@ -416,7 +416,7 @@ function applyTurnStartEffects(activeSide){
  duel.turnStartKey=key;
  const source=activeSide==='player'?duel.aMon:duel.pMon;
  const lpKey=activeSide==='player'?'pLP':'aLP';
- source.filter(m=>m.effect==='leech').forEach(m=>{duel[lpKey]-=500;log(m.name+' drains 500 LP at the start of the turn.');});
+ source.forEach(m=>{const leeches=monsterAbilities(m).filter(a=>a.effect==='leech'&&(a.activation||'auto')==='auto').length;for(let i=0;i<leeches;i++){duel[lpKey]-=500;log(m.name+' drains 500 LP at the start of the turn with Soul Leech.');}});
  return checkEnd();
 }
 function attack(){
