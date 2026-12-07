@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "EARTH — Card Battle Game",
+  "short_name": "EARTH",
+  "description": "Build custom Monster and Magic decks, challenge AI rivals, and battle your way through EARTH.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#10131c",
+  "theme_color": "#11131c",
+  "icons": [
+    {
+      "src": "/earth-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
