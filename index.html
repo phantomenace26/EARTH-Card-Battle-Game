@@ -581,7 +581,7 @@ function attack(){
  m.attacked=true;sfx('attack');
  if(duel.aMon.length){let targetIndex=duel.selectedTarget,target=duel.aMon[targetIndex];
   if(target.set){target.set=false;log('Your attack reveals the face-down opposing Monster: '+target.name+'.');}
-  if(target.pos==='DEF'){if(m.atk>target.def){duel.aMon.splice(targetIndex,1);duel.aGY.push(target);log(m.name+' destroys '+target.name+' in Defense Position. No battle damage is dealt.')}else log('Attack does not break '+target.name+'’s defense. No battle damage is dealt.');}
+  if(target.pos==='DEF'){if(m.atk>target.def){duel.aMon.splice(targetIndex,1);duel.aGY.push(target);log(m.name+' destroys '+target.name+' in Defense Position. No battle damage is dealt.')}else if(m.atk<target.def){const diff=target.def-m.atk;duel.pLP-=diff;log(m.name+' cannot break '+target.name+'’s defense and you take '+diff+' battle damage.')}else log('Attack and Defense are equal. No battle damage is dealt.');}
   else{let diff=m.atk-target.atk;if(diff>0){duel.aMon.splice(targetIndex,1);duel.aGY.push(target);duel.aLP-=diff;log(m.name+' destroys '+target.name+' and deals '+diff+' battle damage.')}else if(diff<0){duel.pMon.splice(duel.pMon.indexOf(m),1);duel.pGY.push(m);duel.pLP+=diff;log(m.name+' is destroyed. You take '+(-diff)+' damage.')}else{duel.aMon.splice(targetIndex,1);duel.aGY.push(target);duel.pMon.splice(duel.pMon.indexOf(m),1);duel.pGY.push(m);log('Both monsters are destroyed in battle.')}}
   duel.selectedTarget=null;
  }else{duel.aLP-=m.atk;log(m.name+' attacks directly for '+m.atk+' damage.');}
@@ -652,7 +652,8 @@ async function aiTurn(){
    let t=duel.pMon[targetIndex];if(t.set){t.set=false;log('AI reveals your face-down Monster: '+t.name+'.');}
    if(t.pos==='DEF'){
     if(m.atk>t.def){duel.pMon.splice(targetIndex,1);duel.pGY.push(t);log('AI destroys '+t.name+' in Defense Position. No battle damage is dealt.');}
-    else log('AI attacks '+t.name+' in Defense Position. No battle damage is dealt.');
+    else if(m.atk<t.def){const diff=t.def-m.atk;duel.aLP-=diff;log('AI attacks '+t.name+' in Defense Position, fails to break its defense, and takes '+diff+' battle damage.');}
+    else log('AI attack and your Monster’s Defense are equal. No battle damage is dealt.');
    }else{
     let d=m.atk-t.atk;
     if(d>0){duel.pMon.splice(targetIndex,1);duel.pGY.push(t);duel.pLP-=d;log('AI chooses a favorable battle, destroys '+t.name+', and deals '+d+' damage.');}
