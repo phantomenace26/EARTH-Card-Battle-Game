@@ -209,6 +209,7 @@
 </main><div class="footer">EARTH iPhone prototype · Offline AI first · Local pass-and-play · Private phone battles require secure room service</div><div id="handoff" class="handoff"><div class="handoff-card"><span class="badge">PASS THE DEVICE</span><h2 id="handoffTitle">Player 2's turn</h2><p id="handoffText">Hand the device to the next player. Your hand is hidden until they continue.</p><button class="primary" onclick="revealLocalTurn()">I am ready</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
+function safeStoredJSON(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}catch(e){return fallback}}
 const starter=[
 {id:'m1',name:'African Lion',type:'Monster',attr:'FIRE',race:'Beast',level:4,atk:1900,def:1400,effect:'none',desc:'A powerful real-world predator of the African savanna.',icon:'🦁'},
 {id:'m2',name:'Great White Shark',type:'Monster',attr:'WATER',race:'Sea Serpent',level:4,atk:1800,def:1600,effect:'destroy',desc:'An ocean hunter with a devastating bite.',icon:'🦈'},
@@ -243,12 +244,12 @@ const worldCatalog=[
 {id:'world-stormgriffin',name:'Storm Griffin',type:'Monster',attr:'WIND',race:'Mythical',level:6,atk:2300,def:2200,effect:'boost',desc:'EARTH Mythic · An original guardian with the body of a lion and wings of a storm.',icon:'🦅'},
 {id:'world-stonewarden',name:'Stone Warden',type:'Monster',attr:'EARTH',race:'Mythical',level:7,atk:2400,def:3000,effect:'heal',desc:'EARTH Legend · An original ancient guardian formed from living mountain rock.',icon:'🗿'}
 ];
-let collection=JSON.parse(localStorage.getItem('earth_collection')||'null')||starter.map(c=>({...c}));
+let collection=safeStoredJSON('earth_collection',null)||starter.map(c=>({...c}));
 const knownCollectionIds=new Set(collection.map(c=>c.id));
 worldCatalog.forEach(c=>{if(!knownCollectionIds.has(c.id))collection.push({...c})});
-localStorage.setItem('earth_collection',JSON.stringify(collection));
+try{localStorage.setItem('earth_collection',JSON.stringify(collection))}catch(e){/* Keep the built-in catalog available if Safari storage is full or unavailable. */}
 const hydrateDeckCard=c=>{const base=collection.find(x=>x.id===c.id)||{};return {...base,...c,image:c.image||base.image||''}};
-let deck=(JSON.parse(localStorage.getItem('earth_deck')||'null')||starter.flatMap(c=>[{...c},{...c}])).filter(c=>c.type!=='Trap').map(hydrateDeckCard);
+let deck=(safeStoredJSON('earth_deck',null)||starter.flatMap(c=>[{...c},{...c}])).filter(c=>c.type!=='Trap').map(hydrateDeckCard);
 let savedDecks=(()=>{try{return JSON.parse(localStorage.getItem('earth_decks')||'null')}catch(e){return null}})();
 if(!Array.isArray(savedDecks)||!savedDecks.length)savedDecks=[{id:'deck-'+Date.now(),name:'My Deck',cards:deck.map(c=>({...c}))}];
 savedDecks.forEach(d=>{d.cards=(Array.isArray(d.cards)?d.cards:[]).filter(c=>c.type!=='Trap').map(hydrateDeckCard)});
