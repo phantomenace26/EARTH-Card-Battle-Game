@@ -622,13 +622,16 @@ function attack(){
 }
 function endTurn(){if(!duel||duel.side!=='player'||duel.over)return;if(duel.mode==='remote'){duel.turn++;duel.normal=false;duel.pDrawLocked=false;duel.aDrawLocked=false;duel.selected=-1;duel.selectedTarget=null;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>{m.attacked=false;m.selected=false});duel.phase='Draw Phase';duel.side='remote';log('Your turn ended. Waiting for your opponent.');remoteSendState(remoteSeat===1?2:1);renderDuel();roomStatus('Turn passed. Waiting for your opponent.');return;}if(duel.mode==='local'){swapLocalSides();log('Player '+(duel.localPlayer===1?2:1)+' ended their turn. Pass the device to Player '+duel.localPlayer+'.');renderDuel();$('handoffTitle').textContent='Player '+duel.localPlayer+'’s turn';$('handoffText').textContent='Hand the device to Player '+duel.localPlayer+'. The previous player’s hand is hidden.';$('handoff').classList.add('show');return;}duel.side='ai';duel.selectedTarget=null;duel.turn++;duel.normal=false;duel.pDrawLocked=false;duel.aDrawLocked=false;duel.pDrawLocked=false;duel.aDrawLocked=false;duel.pMon.forEach(m=>{m.attacked=false;m.selected=false});duel.aMon.forEach(m=>{m.attacked=false});duel.phase='AI Turn';if(applyTurnStartEffects('ai'))return;renderDuel();setTimeout(aiTurn,450)}
 function chooseAITarget(attacker, defenders){
- // The AI values safe trades and avoids attacks that would needlessly destroy its own Monster.
+ // Rookie opponents take only simple, favorable attacks. Tacticians evaluate trades; Champions prioritize dangerous targets.
  let bestIndex=-1,bestScore=0;
  defenders.forEach((target,index)=>{
   let score=0;
-  if(target.set){
-   // Do not inspect hidden stats; attack a Set Monster only when there is no known safer play.
-   score=24;
+  if(duel.ai==='rookie'){
+   if(target.set)score=10;
+   else if(target.pos==='DEF')score=attacker.atk>target.def?30:0;
+   else score=attacker.atk>=target.atk?25:0;
+  }else if(target.set){
+   score=duel.ai==='champion'?12:24;
   }else if(target.pos==='DEF'){
    let margin=attacker.atk-target.def;
    score=margin>0?125+Math.min(35,margin/150):-45-Math.min(35,Math.abs(margin)/150);
@@ -636,8 +639,9 @@ function chooseAITarget(attacker, defenders){
    let diff=attacker.atk-target.atk;
    score=diff>0?105+Math.min(55,diff/150):diff===0?8:-125-Math.min(55,Math.abs(diff)/150);
   }
-  if(target.effect==='leech')score+=12;
-  if(target.effect==='draw')score+=5;
+  if(target.effect==='leech')score+=duel.ai==='champion'?30:12;
+  if(target.effect==='draw')score+=duel.ai==='champion'?15:5;
+  if(duel.ai==='champion'&&Array.isArray(target.abilities)&&target.abilities.some(a=>['wipe','control','leech','devour'].includes(a.effect)))score+=35;
   if(score>bestScore){bestScore=score;bestIndex=index;}
  });
  return bestIndex;
@@ -717,13 +721,13 @@ function selectGraveyardTarget(i){if(!duel||duel.side!=='player'||!duel.boardTar
 function selectTarget(i){if(!duel||duel.side!=='player'||duel.over||!duel.aMon[i])return;if(duel.boardTargetMode&&boardEffectTargetPending&&boardEffectTargetOwner==='opponent'){const picked=duel.aMon[i],index=boardEffectTargetList?boardEffectTargetList.indexOf(picked):-1;if(index>=0){log('Selected '+(picked.set?'face-down Monster':picked.name)+' as the effect target.');finishBoardEffectTarget(index);}return;}duel.selectedTarget=i;renderDuel();log('Attack target selected: '+(duel.aMon[i].set?'face-down Monster':duel.aMon[i].name)+'.')}
 const worldNPCs=[{id:'mara',name:'Mara Vance',role:'Hero',bio:'A volunteer protecting a neighborhood shelter.',mission:'Defeat the raider duelist threatening the shelter.',opponent:'tactician'},{id:'eli',name:'Eli Brooks',role:'Civilian',bio:'A shopkeeper trying to keep supplies moving.',mission:'Win a supply-route duel so the road stays open.',opponent:'rookie'},{id:'silas',name:'Silas Crowe',role:'Villain',bio:'A ruthless collector who wants rare cards and influence.',mission:'Beat his underground champion and earn his respect.',opponent:'champion'}];
 function renderWorld(){if(!$('npcList'))return;$('factionTitle').textContent=story.path?('Your chosen alignment: '+story.path):'Choose your alignment';$('heroRep').textContent=story.path==='Hero'?'Active alignment':'Available path';$('villainRep').textContent=story.path==='Villain'?'Active alignment':'Available path';$('npcList').innerHTML=worldNPCs.map(n=>`<div class="panel"><span class="badge">${n.role}</span><h3>${n.name}</h3><p>${n.bio}</p><p class="hint">Side mission: ${n.mission}</p><button onclick="acceptMission('${n.id}')">Accept mission</button></div>`).join('')}
-function choosePath(path){story.path=path;try{localStorage.setItem('earth_path',path)}catch(e){}$('missionMsg').textContent='You chose the '+path+' alignment. Your side missions and story choices follow this path.';persist();renderWorld()}
+function choosePath(path){story.path=path;if($('duelPath'))$('duelPath').value=path;saveSettings();try{localStorage.setItem('earth_path',path)}catch(e){}$('missionMsg').textContent='You chose the '+path+' alignment. Your side missions and story choices follow this path.';persist();renderWorld()}
 function acceptMission(id){if(!story.path)return alert('Choose Hero or Villain first.');const n=worldNPCs.find(x=>x.id===id);if(!n)return;currentMission={...n,path:story.path};$('opponent').value=n.opponent;nextMode='mission';startDuel();log('SIDE MISSION: '+n.mission);}
-function beginStory(path){story.path=path;story.stage=0;try{localStorage.setItem('earth_path',path)}catch(e){}$('storyTitle').textContent=path+' campaign';$('storyText').textContent=path==='Hero'?'Protect civilians, earn trust, and challenge dangerous duelists.':'Build influence, take risky jobs, and climb the underground ranks.';persist();renderWorld();page('story')}
+function beginStory(path){story.path=path;story.stage=0;if($('duelPath'))$('duelPath').value=path;saveSettings();try{localStorage.setItem('earth_path',path)}catch(e){}$('storyTitle').textContent=path+' campaign';$('storyText').textContent=path==='Hero'?'Protect civilians, earn trust, and challenge dangerous duelists.':'Build influence, take risky jobs, and climb the underground ranks.';persist();renderWorld();page('story')}
 function storyDuel(){if(!story.path)return alert('Choose Hero or Villain first.');$('duelPath').value=story.path;$('opponent').value=story.stage===0?'rookie':story.stage===1?'tactician':'champion';nextMode='story';startDuel();$('storyText').textContent=story.path+' campaign · story duel '+(story.stage+1)+' started. Win to continue your path.'}
 function tournamentDuel(){if(tour>=4){tour=0;persist()}$('opponent').value=['rookie','tactician','champion','champion'][tour];nextMode='tournament';startDuel();$('tourMsg').textContent='Round '+(tour+1)+' is underway. Win the duel, then enter the next round.'}
 function saveSettings(){try{localStorage.setItem('earth_battle_mode',$('battleMode').value);localStorage.setItem('earth_ai_opponent',$('opponent').value);localStorage.setItem('earth_start_path',$('duelPath').value);$('settingsFeedback').textContent='✓ Settings saved on this device.';return true}catch(e){$('settingsFeedback').textContent='Settings could not be saved. Check available Safari website storage.';return false}}
-function init(){refresh();$('battleMode').value=localStorage.getItem('earth_battle_mode')||'ai';$('opponent').value=localStorage.getItem('earth_ai_opponent')||'rookie';$('duelPath').value=localStorage.getItem('earth_start_path')||localStorage.getItem('earth_path')||'Hero';$('playerName').textContent='YOU';renderWorld();}
+function init(){refresh();$('battleMode').value=localStorage.getItem('earth_battle_mode')||'ai';$('opponent').value=localStorage.getItem('earth_ai_opponent')||'rookie';$('duelPath').value=localStorage.getItem('earth_start_path')||localStorage.getItem('earth_path')||'Hero';['battleMode','opponent','duelPath'].forEach(id=>$(id).addEventListener('change',saveSettings));$('playerName').textContent='YOU';renderWorld();}
 init();
 const roomParams=new URLSearchParams(location.search),roomFromLink=roomParams.get('earthRoom'),serviceFromLink=roomParams.get('earthService');if(serviceFromLink)$('roomService').value=serviceFromLink;if(roomFromLink){$('inviteCode').value=roomFromLink.toUpperCase();page('play');roomStatus('Invitation code loaded. Check your deck, then tap Join room.');}try{const savedRoom=JSON.parse(sessionStorage.getItem('earth_room_session')||'null');if(savedRoom&&savedRoom.base&&savedRoom.code&&savedRoom.token&&savedRoom.seat){remoteBase=savedRoom.base;remoteCode=savedRoom.code;remoteToken=savedRoom.token;remoteSeat=savedRoom.seat;$('roomService').value=remoteBase;$('inviteCode').value=remoteCode;page('play');roomStatus('Reconnecting to your last private room…');connectPrivateSocket(remoteBase,remoteCode,remoteToken).then(()=>roomStatus('Reconnected to private room '+remoteCode+'.')).catch(err=>roomStatus(err.message));}}catch(e){}
 </script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('EARTH offline setup unavailable:',err)));}</script><div id="tributeModal" class="hidden" aria-hidden="true"></div>
