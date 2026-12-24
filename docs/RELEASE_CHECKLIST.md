@@ -33,7 +33,8 @@
 - [ ] Test on a desktop browser and an Android browser.
 
 ## Private phone-to-phone multiplayer
-- [ ] Confirm the room-service deployment is active and its API/WebSocket endpoints work.
+- [x] Confirm the Railway room-service deployment reports online.
+- [ ] Verify its health endpoint, room creation/joining API, and WebSocket flow from two devices.
 - [ ] Test room creation, joining, invite links, reconnects, turn synchronization, game completion, and W/L record updates on two separate devices.
 - [ ] Review room authorization, rate limits, abuse handling, and data retention before public launch.
 
