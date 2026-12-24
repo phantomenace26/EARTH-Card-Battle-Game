@@ -42,7 +42,7 @@ A candidate replacement has been added at `server/private-room-server.hardened.j
 - Bounded card-field validation and a serialized game-state size limit.
 - An explicit production PWA Origin allowlist for HTTP CORS and WebSocket handshakes.
 
-The candidate passed a JavaScript syntax compilation check and static checks for these controls. This is not a live deployment or a complete security test.
+The candidate passed a JavaScript syntax compilation check and static checks for these controls. A client-compatibility audit then found that custom Monster cards include an `abilities` array of `{ effect, activation }` records; the initial candidate validator rejected all nested values and would have blocked those decks. The validator was corrected to allow only up to three bounded ability records with those two string fields, while continuing to reject arbitrary nested objects/arrays. The full server source compiled after the fix, and focused validator tests passed for valid ability-bearing decks, more than three abilities, and arbitrary nested objects. This is not a live deployment or a complete security test.
 
 ### Remaining deployment gates
 
