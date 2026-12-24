@@ -46,5 +46,9 @@ A classic monster card battler built around custom cards, deck construction, tac
 4. Add accessibility, privacy, and asset-license checks.
 5. Prepare portal submissions and store packages separately.
 
-## Known implementation audit item
-The current codebase contains older reputation XP/level logic in its world/mission code. That implementation must be reconciled with the current product direction above before release. Do not treat the old XP/level behavior as the intended design.
+## Current release-candidate notes
+- Battle mode, AI difficulty, and starting Hero/Villain alignment are configured in Settings and saved locally.
+- Duel records remain wins and losses only; no player XP or player-level progression is used.
+- Deck-out is checked when a player attempts to draw from an empty deck, rather than immediately after drawing the final card.
+- When an attacking Monster's ATK is lower than a defending Monster's DEF, the defending player's Life Points take the difference, per EARTH's custom battle rule.
+- Private phone-to-phone play still depends on a deployed and verified room service; do not advertise it as live until both devices complete a real test.
