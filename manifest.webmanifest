@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "EARTH — Card Battle Game",
+  "name": "EARTH — Card Battle Game by PHANTOM STUDIOS",
   "short_name": "EARTH",
-  "description": "Build custom Monster and Magic decks, challenge AI rivals, and battle your way through EARTH.",
+  "description": "An original PHANTOM STUDIOS monster card battler. Build custom Monster and Magic decks, challenge AI rivals, and battle your way through EARTH.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
