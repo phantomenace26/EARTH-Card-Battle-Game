@@ -34,7 +34,7 @@
 
 ## Private phone-to-phone multiplayer
 - [ ] Confirm the room-service deployment is active and its API/WebSocket endpoints work.
-- [ ] Test room creation, joining, invite links, reconnects, turn synchronization, and game completion on two separate devices.
+- [ ] Test room creation, joining, invite links, reconnects, turn synchronization, game completion, and W/L record updates on two separate devices.
 - [ ] Review room authorization, rate limits, abuse handling, and data retention before public launch.
 
 ## Publishing and business readiness
