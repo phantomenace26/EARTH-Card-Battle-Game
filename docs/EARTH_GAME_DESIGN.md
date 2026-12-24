@@ -51,4 +51,5 @@ A classic monster card battler built around custom cards, deck construction, tac
 - Duel records remain wins and losses only; no player XP or player-level progression is used.
 - Deck-out is checked when a player attempts to draw from an empty deck, rather than immediately after drawing the final card.
 - When an attacking Monster's ATK is lower than a defending Monster's DEF, the defending player's Life Points take the difference, per EARTH's custom battle rule.
-- Private phone-to-phone play still depends on a deployed and verified room service; do not advertise it as live until both devices complete a real test.
+- Private phone-to-phone play has a live Railway room-service deployment, but its API/WebSocket flow still requires a two-device test before it can be advertised as verified.
+- Private duel results are included in the local wins/losses record; no XP or player-level progression is awarded.
