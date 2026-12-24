@@ -51,4 +51,4 @@ The current build has received a settings and battle-rules polish pass. JavaScri
 ## Repository
 The main playable entry point is `index.html`. PWA configuration is in `manifest.webmanifest` and `sw.js`.
 
-See `studio/BRAND_GUIDE.md` for the PHANTOM STUDIOS identity and logo assets, and `docs/EARTH_GAME_DESIGN.md` for the initial product specification.
+See [the EARTH privacy policy](privacy.html), the [support issue tracker](https://github.com/phantomenace26/EARTH-Card-Battle-Game/issues), `studio/BRAND_GUIDE.md` for the PHANTOM STUDIOS identity and logo assets, and `docs/EARTH_GAME_DESIGN.md` for the initial product specification.
