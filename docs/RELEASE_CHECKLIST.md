@@ -1,0 +1,49 @@
+# EARTH — Release Checklist
+
+**Studio:** PHANTOM STUDIOS  
+**Status:** Release candidate in development; not yet launch-ready.
+
+## Implemented in the current web build
+- [x] Responsive HTML/CSS/JavaScript game shell.
+- [x] PWA manifest, service worker, and EARTH app icon.
+- [x] Monster and Magic-only card system.
+- [x] 8,000 starting LP and 20–40 card deck validation.
+- [x] Custom card creator with local image import and card-image export.
+- [x] Multiple saved decks and local W/L record.
+- [x] Offline AI duel, campaign, tournaments, and world alignment.
+- [x] Same-device pass-and-play.
+- [x] Settings for battle mode, AI difficulty, and starting alignment.
+- [x] No player XP or player-level progression.
+- [x] Custom defense-battle damage rule and corrected deck-out timing.
+
+## Required manual QA before public launch
+- [ ] Open the deployed HTTPS build in iPhone Safari.
+- [ ] Add EARTH to the iPhone Home Screen and launch it in standalone mode.
+- [ ] Confirm the latest service worker updates and the app opens offline after a successful online load.
+- [ ] Create a Monster card using a photo from the iPhone Photos library.
+- [ ] Save, edit, delete, and export a card image.
+- [ ] Create, rename, switch, delete, and reload multiple decks.
+- [ ] Confirm saved card images survive reloads without corrupting deck data.
+- [ ] Play a full AI duel at each difficulty and confirm W/L records update once.
+- [ ] Verify 8,000 LP, summoning/tribute rules, Magic activation, effect targeting, and end-turn behavior.
+- [ ] Verify custom DEF battle rule: a 2,000 ATK attacker hitting a 4,000 DEF defender causes 2,000 LP damage to the defending player.
+- [ ] Verify deck-out only occurs when a player must draw but has no cards remaining.
+- [ ] Test same-device pass-and-play and hand privacy.
+- [ ] Verify music and SFX toggles persist and respect iOS audio interaction rules.
+- [ ] Test on a desktop browser and an Android browser.
+
+## Private phone-to-phone multiplayer
+- [ ] Confirm the room-service deployment is active and its API/WebSocket endpoints work.
+- [ ] Test room creation, joining, invite links, reconnects, turn synchronization, and game completion on two separate devices.
+- [ ] Review room authorization, rate limits, abuse handling, and data retention before public launch.
+
+## Publishing and business readiness
+- [ ] Confirm all card art, fonts, music, sound effects, and other assets are original or licensed for commercial use.
+- [ ] Publish a privacy policy explaining local storage, any networking, and any future analytics/ads.
+- [ ] Add support/contact information and a clear game version.
+- [ ] Complete each browser portal's submission and monetization review.
+- [ ] Prepare separate iOS, Android, and desktop packaging and store assets.
+- [ ] Do not add ads, analytics, or paid features until their privacy disclosures and platform policies are reviewed.
+
+## Release rule
+Do not describe EARTH as fully tested, live multiplayer, or approved for monetization until the relevant checks above have passed.
