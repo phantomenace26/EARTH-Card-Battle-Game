@@ -657,7 +657,7 @@ function scoreAIMonster(card){
  return score;
 }
 async function aiTurn(){
- if(!duel||duel.over)return;if(!duel.aDeck.length){finish(true,'The AI ran out of cards and cannot draw.');return;}
+ if(!duel||duel.over)return;if(duel.aHand.length<5&&!duel.aDeck.length){finish(true,'The AI ran out of cards and cannot draw.');return;}
  if(duel.aHand.length<5)duel.aHand.push(duel.aDeck.pop());else log('AI skips its draw because its hand is full.');if(checkEnd())return;
  let monsters=duel.aHand.filter(c=>c.type==='Monster'&&(c.level<5||(c.level<7&&duel.aMon.length>=1)||(c.level>=7&&duel.aMon.length>=2))).sort((a,b)=>scoreAIMonster(b)-scoreAIMonster(a));
  let chosen=monsters[0]||null;
