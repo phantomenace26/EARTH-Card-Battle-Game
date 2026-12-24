@@ -138,7 +138,8 @@ const server = Bun.serve({
 
     if (req.method === "POST" && (url.pathname === "/api/rooms" || /^\/api\/rooms\/[A-Z0-9]{8}\/join$/i.test(url.pathname))) {
       const ip = clientIp(req);
-      const key = req.method + ":" + url.pathname.split("/").slice(0, 4).join("/") + ":" + ip;
+      const routeKey = url.pathname.endsWith("/join") ? "/api/rooms/:code/join" : "/api/rooms";
+      const key = req.method + ":" + routeKey + ":" + ip;
       if (!allowRate(requestRates, key, MAX_REQUESTS_PER_WINDOW, RATE_WINDOW_MS)) {
         return json({ error: "Too many requests. Please wait and try again." }, 429, { "retry-after": "60" });
       }
