@@ -42,7 +42,7 @@
 ## Publishing and business readiness
 - [ ] Confirm all card art, fonts, music, sound effects, and other assets are original or licensed for commercial use.
 - [x] Publish a privacy policy explaining local storage, private-room networking, and the current absence of ads/analytics.
-- [ ] Add support/contact information and a clear game version.
+- [x] Add support/contact information and a clear game version (GitHub issue tracker; web/PWA version 0.1.0).
 - [ ] Complete each browser portal's submission and monetization review.
 - [ ] Prepare separate iOS, Android, and desktop packaging and store assets.
 - [ ] Do not add ads, analytics, or paid features until their privacy disclosures and platform policies are reviewed.
