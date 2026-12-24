@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+<title id="title">PHANTOM STUDIOS phantom emblem</title>
+<defs>
+ <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#c7cbd4"/><stop offset="1" stop-color="#747987"/></linearGradient>
+ <linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8b4fe"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c1d95"/></linearGradient>
+ <linearGradient id="h" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#343442"/><stop offset=".55" stop-color="#11111a"/><stop offset="1" stop-color="#05050a"/></linearGradient>
+ <filter id="g" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M80 252C29 191 66 89 153 69C183 21 265 15 311 51C401 74 443 172 390 247C436 312 379 414 304 437C254 472 188 452 153 420C75 425 19 353 80 252Z" fill="none" stroke="url(#v)" stroke-width="13" filter="url(#g)"/>
+<path d="M111 248C101 141 169 66 256 62C343 71 411 151 389 252L355 393L257 332L159 397Z" fill="url(#h)" stroke="url(#s)" stroke-width="10"/>
+<path d="M139 214C157 134 202 105 257 103C312 111 357 151 374 218C333 193 294 181 256 181C217 181 178 194 139 214Z" fill="#05050a" stroke="url(#v)" stroke-width="7"/>
+<path d="M160 254L236 232L210 270L165 281Z" fill="#c4b5fd" filter="url(#g)"/>
+<path d="M276 232L352 254L347 281L302 270Z" fill="#c4b5fd" filter="url(#g)"/>
+<path d="M256 290L293 350L256 408L219 350Z" fill="url(#v)" stroke="#e9d5ff" stroke-width="5"/>
+</svg>
