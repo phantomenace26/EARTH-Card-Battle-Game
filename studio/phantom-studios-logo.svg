@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" role="img" aria-labelledby="title desc">
+<title id="title">PHANTOM STUDIOS</title>
+<desc id="desc">An original hooded phantom emblem in silver and electric violet beside the PHANTOM STUDIOS wordmark.</desc>
+<defs>
+  <linearGradient id="silver" x1="0" y1="0" x2="0.1" y2="1"><stop stop-color="#ffffff"/><stop offset=".42" stop-color="#c7cbd4"/><stop offset="1" stop-color="#747987"/></linearGradient>
+  <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8b4fe"/><stop offset=".48" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c1d95"/></linearGradient>
+  <linearGradient id="hood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#343442"/><stop offset=".55" stop-color="#11111a"/><stop offset="1" stop-color="#05050a"/></linearGradient>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g transform="translate(20 5)">
+  <path d="M42 143C8 103 35 47 87 35C101 5 145-2 171 20C219 30 248 85 218 132C245 171 214 224 172 239C144 260 108 251 88 234C45 237 10 199 42 143Z" fill="none" stroke="url(#violet)" stroke-width="8" opacity=".9" filter="url(#glow)"/>
+  <path d="M59 139C54 79 92 32 145 27C197 38 222 88 207 143L189 213L149 187L111 222L75 202Z" fill="url(#hood)" stroke="url(#silver)" stroke-width="5"/>
+  <path d="M75 120C87 72 112 51 145 47C177 52 198 78 204 121C181 108 164 103 145 103C123 103 98 111 75 120Z" fill="#05050a" stroke="url(#violet)" stroke-width="4"/>
+  <path d="M91 143L132 132L118 153L94 158Z" fill="#c4b5fd" filter="url(#glow)"/>
+  <path d="M158 132L199 143L196 158L172 153Z" fill="#c4b5fd" filter="url(#glow)"/>
+  <path d="M145 164L164 196L145 224L126 196Z" fill="url(#violet)" stroke="#e9d5ff" stroke-width="3"/>
+  <path d="M49 81C16 75 8 45 28 23M224 82C256 70 262 43 244 21M40 177C9 190 8 217 31 235M229 174C259 188 264 214 242 237" fill="none" stroke="url(#violet)" stroke-width="7" stroke-linecap="round" filter="url(#glow)"/>
+</g>
+<g transform="translate(300 0)">
+  <text x="0" y="153" fill="url(#silver)" stroke="#15131f" stroke-width="5" paint-order="stroke" font-family="Arial Black, Impact, sans-serif" font-size="112" font-weight="900" letter-spacing="5">PHANTOM</text>
+  <path d="M5 181H650" stroke="url(#violet)" stroke-width="5"/>
+  <path d="M5 194H650" stroke="#c7cbd4" stroke-width="1" opacity=".7"/>
+  <text x="12" y="250" fill="#c7cbd4" font-family="Arial, sans-serif" font-size="43" font-weight="700" letter-spacing="24">STUDIOS</text>
+  <path d="M552 233L590 233L610 250L590 267L552 267" fill="none" stroke="url(#violet)" stroke-width="4"/>
+</g>
+</svg>
