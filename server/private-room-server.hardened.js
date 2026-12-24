@@ -108,10 +108,22 @@ function validDeck(deck) {
   if (!Array.isArray(deck) || deck.length < MIN_DECK_CARDS || deck.length > MAX_DECK_CARDS) return false;
   return deck.every((card) => {
     if (!card || typeof card !== "object" || Array.isArray(card)) return false;
-    const keys = Object.keys(card);
-    if (keys.length > 24) return false;
-    for (const [key, value] of Object.entries(card)) {
+    const entries = Object.entries(card);
+    if (entries.length > 24) return false;
+    for (const [key, value] of entries) {
       if (key.length > 48) return false;
+      // EARTH Monster cards legitimately carry up to three small ability records.
+      // Keep this one nested shape explicit; reject arbitrary nested payloads.
+      if (key === "abilities") {
+        if (!Array.isArray(value) || value.length > 3) return false;
+        if (!value.every((ability) =>
+          ability && typeof ability === "object" && !Array.isArray(ability) &&
+          Object.keys(ability).every((field) => field === "effect" || field === "activation") &&
+          typeof ability.effect === "string" && ability.effect.length <= 48 &&
+          typeof ability.activation === "string" && ability.activation.length <= 24
+        )) return false;
+        continue;
+      }
       if (typeof value === "string" && value.length > 2048) return false;
       if (typeof value === "number" && (!Number.isFinite(value) || Math.abs(value) > 1_000_000)) return false;
       if (value !== null && !["string", "number", "boolean"].includes(typeof value)) return false;
