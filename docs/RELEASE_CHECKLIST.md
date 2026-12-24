@@ -5,6 +5,7 @@
 
 ## Implemented in the current web build
 - [x] Responsive HTML/CSS/JavaScript game shell.
+- [x] Official PHANTOM STUDIOS wordmark and emblem SVG assets.
 - [x] PWA manifest, service worker, and EARTH app icon.
 - [x] Monster and Magic-only card system.
 - [x] 8,000 starting LP and 20–40 card deck validation.
