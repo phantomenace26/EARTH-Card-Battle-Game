@@ -39,7 +39,7 @@ EARTH is an original, mobile-first monster card battle game. The current project
 The PWA is the shared starting point; store releases may require platform-specific packaging, testing, privacy disclosures, and review. Publishing and monetization are not yet guaranteed or enabled.
 
 ## Release-candidate status
-The current build has received a settings and battle-rules polish pass. JavaScript syntax has been checked, but the game has not yet completed real-device QA, private-room server verification, portal review, or app-store review. See [the release checklist](docs/RELEASE_CHECKLIST.md) before treating it as launch-ready.
+**Current web/PWA version:** 0.1.0 (release candidate). The current build has received a settings and battle-rules polish pass. JavaScript syntax has been checked, but the game has not yet completed real-device QA, private-room server verification, portal review, or app-store review. See [the release checklist](docs/RELEASE_CHECKLIST.md) before treating it as launch-ready.
 
 ## Development principles
 - Build mobile-first and keep core gameplay usable offline.
