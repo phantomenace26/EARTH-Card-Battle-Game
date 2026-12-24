@@ -8,6 +8,8 @@ PHANTOM STUDIOS is an independent game studio creating original worlds, characte
 
 EARTH is an original, mobile-first monster card battle game. The current project is a browser-based HTML/CSS/JavaScript application with Progressive Web App (PWA) support.
 
+**Play the current web build:** https://earth-card-battle-game-production.up.railway.app
+
 ### Current project foundation
 - Responsive interface designed for phones and desktop browsers.
 - PWA manifest and service worker for installability and an offline app shell.
