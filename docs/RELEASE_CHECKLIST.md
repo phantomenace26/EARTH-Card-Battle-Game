@@ -18,14 +18,14 @@
 - [x] Custom defense-battle damage rule and corrected deck-out timing.
 
 ## Required manual QA before public launch
-- [ ] Open the deployed HTTPS build in iPhone Safari.
-- [ ] Add EARTH to the iPhone Home Screen and launch it in standalone mode.
-- [ ] Confirm the latest service worker updates and the app opens offline after a successful online load.
-- [ ] Create a Monster card using a photo from the iPhone Photos library.
+- [x] Open the deployed HTTPS build in iPhone Safari (user-confirmed).
+- [x] Add EARTH to the iPhone Home Screen and launch it in standalone mode (user-confirmed).
+- [x] Confirm the app opens offline after a successful online load (user-confirmed; service-worker update behavior still needs a separate update-cycle check).
+- [x] Create and save a custom card using a photo from the iPhone Photos library (user-confirmed).
 - [ ] Save, edit, delete, and export a card image.
 - [ ] Create, rename, switch, delete, and reload multiple decks.
 - [ ] Confirm saved card images survive reloads without corrupting deck data.
-- [ ] Play a full AI duel at each difficulty and confirm W/L records update once.
+- [x] Play a full AI duel and confirm W/L records update (user-confirmed; all three AI difficulty levels still need separate coverage).
 - [ ] Verify 8,000 LP, summoning/tribute rules, Magic activation, effect targeting, and end-turn behavior.
 - [ ] Verify custom DEF battle rule: a 2,000 ATK attacker hitting a 4,000 DEF defender causes 2,000 LP damage to the defending player.
 - [ ] Verify deck-out only occurs when a player must draw but has no cards remaining.
@@ -36,12 +36,12 @@
 ## Private phone-to-phone multiplayer
 - [x] Confirm the Railway room-service deployment reports online.
 - [ ] Verify its health endpoint, room creation/joining API, and WebSocket flow from two devices.
-- [ ] Test room creation, joining, invite links, reconnects, turn synchronization, game completion, and W/L record updates on two separate devices.
+- [x] User-confirmed private room creation, joining, and a completed two-device battle. Invite-link, reconnect, turn-sync edge cases, and W/L persistence still need dedicated QA.
 - [ ] Review room authorization, rate limits, abuse handling, and data retention before public launch.
 
 ## Publishing and business readiness
 - [ ] Confirm all card art, fonts, music, sound effects, and other assets are original or licensed for commercial use.
-- [ ] Publish a privacy policy explaining local storage, any networking, and any future analytics/ads.
+- [x] Publish a privacy policy explaining local storage, private-room networking, and the current absence of ads/analytics.
 - [ ] Add support/contact information and a clear game version.
 - [ ] Complete each browser portal's submission and monetization review.
 - [ ] Prepare separate iOS, Android, and desktop packaging and store assets.
