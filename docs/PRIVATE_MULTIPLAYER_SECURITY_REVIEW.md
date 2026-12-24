@@ -29,3 +29,28 @@
 ## Release decision
 
 The owner's successful two-device test confirms the happy-path experience only. Keep private multiplayer described as an invite-only test/release-candidate feature until the hardening items above and independent security checks are complete. Offline AI and same-device play do not depend on this room service.
+
+
+## Hardened implementation prepared (not deployed)
+
+A candidate replacement has been added at `server/private-room-server.hardened.js`. It preserves the current client contract and adds:
+
+- Cryptographically secure room tokens and room codes.
+- Per-IP create/join throttling (join attempts share one route bucket rather than being split by guessed room code).
+- Per-connection WebSocket message throttling.
+- HTTP request-body and WebSocket payload-size limits.
+- Bounded card-field validation and a serialized game-state size limit.
+- An explicit production PWA Origin allowlist for HTTP CORS and WebSocket handshakes.
+
+The candidate passed a JavaScript syntax compilation check and static checks for these controls. This is not a live deployment or a complete security test.
+
+### Remaining deployment gates
+
+- The current client sends its bearer token in the WebSocket query string. The candidate preserves that behavior for compatibility; Railway/proxy access logs must be checked and configured to redact query strings before broad release.
+- The allowlist currently contains only the existing production Railway game origin. Any future custom domain, preview domain, native wrapper, or alternate host must be deliberately reviewed and added.
+- Rate limits are in process memory and therefore are not shared across replicas or preserved across restarts. This service currently runs one replica; distributed abuse protection still requires an edge/WAF or shared rate-limit store before scaling.
+- The implementation relies on Railway's `x-railway-client-ip` header for per-IP throttling. Verify this header is present and trustworthy in the deployed runtime.
+- Complete game-state validation is size-bounded but not yet a full semantic schema. The client currently relays authoritative snapshots; a future competitive multiplayer design should move rule validation to a trusted server.
+- Run the full two-device regression suite against a staging deployment before replacing the live server.
+
+**Deployment decision:** Keep the existing production server running until the candidate has been deployed to a separate staging service and passes the full compatibility/security regression suite.
