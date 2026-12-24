@@ -28,3 +28,8 @@
 
 ## Studio promise
 We create original games and worlds with care, strong identity, and respect for the people who play them.
+
+## Official logo assets
+- `phantom-studios-logo.svg` — primary horizontal wordmark for websites, credits, and publishing materials.
+- `phantom-studios-mark.svg` — standalone emblem for compact placements and future studio icons.
+- Keep the PHANTOM STUDIOS mark consistent across all releases; each game retains its own separate title logo and game artwork.
