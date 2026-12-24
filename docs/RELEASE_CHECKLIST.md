@@ -27,7 +27,7 @@
 - [ ] Confirm saved card images survive reloads without corrupting deck data.
 - [x] Play a full AI duel and confirm W/L records update (user-confirmed; all three AI difficulty levels still need separate coverage).
 - [ ] Verify 8,000 LP, summoning/tribute rules, Magic activation, effect targeting, and end-turn behavior.
-- [ ] Verify custom DEF battle rule: a 2,000 ATK attacker hitting a 4,000 DEF defender causes 2,000 LP damage to the defending player.
+- [x] Verify custom DEF battle rule: a 2,000 ATK attacker hitting a 4,000 DEF defender causes 2,000 LP damage to the defending player (user-confirmed).
 - [ ] Verify deck-out only occurs when a player must draw but has no cards remaining.
 - [ ] Test same-device pass-and-play and hand privacy.
 - [ ] Verify music and SFX toggles persist and respect iOS audio interaction rules.
@@ -36,8 +36,10 @@
 ## Private phone-to-phone multiplayer
 - [x] Confirm the Railway room-service deployment reports online.
 - [ ] Verify its health endpoint, room creation/joining API, and WebSocket flow from two devices.
-- [x] User-confirmed private room creation, joining, and a completed two-device battle. Invite-link, reconnect, turn-sync edge cases, and W/L persistence still need dedicated QA.
-- [ ] Review room authorization, rate limits, abuse handling, and data retention before public launch.\n- [x] Prepare a hardened server candidate with secure randomness, request/message limits, origin checks, and bounded payload validation; JavaScript syntax/static checks pass.\n- [ ] Deploy the candidate to a separate staging service and run two-device compatibility/security regression tests before production replacement.
+- [ ] Complete and confirm a full private two-device battle. Invite-link, reconnect, turn-sync edge cases, and W/L persistence also need dedicated QA.
+- [ ] Review room authorization, rate limits, abuse handling, and data retention before public launch.
+- [x] Prepare a hardened server candidate with secure randomness, request/message limits, origin checks, and bounded payload validation; JavaScript syntax/static checks pass.
+- [ ] Deploy the candidate to a separate staging service and run two-device compatibility/security regression tests before production replacement.
 
 ## Publishing and business readiness
 - [ ] Confirm all card art, fonts, music, sound effects, and other assets are original or licensed for commercial use.
