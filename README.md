@@ -1,5 +1,7 @@
 # PHANTOM STUDIOS
 
+![PHANTOM STUDIOS logo](studio/phantom-studios-logo.svg)
+
 **Beyond Imagination. Beyond Reality.**
 
 PHANTOM STUDIOS is an independent game studio creating original worlds, characters, and games.
@@ -49,4 +51,4 @@ The current build has received a settings and battle-rules polish pass. JavaScri
 ## Repository
 The main playable entry point is `index.html`. PWA configuration is in `manifest.webmanifest` and `sw.js`.
 
-See `studio/BRAND_GUIDE.md` for the PHANTOM STUDIOS identity and `docs/EARTH_GAME_DESIGN.md` for the initial product specification.
+See `studio/BRAND_GUIDE.md` for the PHANTOM STUDIOS identity and logo assets, and `docs/EARTH_GAME_DESIGN.md` for the initial product specification.
